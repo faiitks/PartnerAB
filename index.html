@@ -140,10 +140,16 @@
               <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">ตัดสต็อกอัตโนมัติ</span>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกสินค้าจากสต็อก</label>
-              <select id="sell-item-select" onchange="onSelectStockItem()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
-              </select>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ทำรายการ</label>
+                <input type="date" id="sell-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกสินค้าจากสต็อก</label>
+                <select id="sell-item-select" onchange="onSelectStockItem()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
+                </select>
+              </div>
             </div>
 
             <div id="sell-custom-name-wrap" class="hidden">
@@ -194,11 +200,18 @@
               <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">หารต้นทุนเฉลี่ยทั้ง Lot</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่สั่งซื้อ / รับเข้า</label>
+                <input type="date" id="buy-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+              </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ / รหัส Lot</label>
                 <input type="text" id="buy-lot-name" placeholder="เช่น Lot 03" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
               </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าสินค้ารวมทั้ง Lot (บาท)</label>
                 <input type="number" id="buy-total-goods-cost" min="0" step="any" placeholder="เช่น 4000" oninput="updateBuyPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
@@ -237,7 +250,11 @@
               <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">ไม่หักลบสิทธิ์ 50:50</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ซื้อใช้เอง</label>
+                <input type="date" id="partner-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+              </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้ซื้อไปใช้เอง</label>
                 <select id="partner-buyer" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-bold">
@@ -288,7 +305,11 @@
               <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">เพิ่มทุนหมุนเวียน</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ลงขัน</label>
+                <input type="date" id="invest-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+              </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน A ลงเพิ่ม (บาท)</label>
                 <input type="number" id="invest-a" min="0" step="any" value="0" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
@@ -367,6 +388,35 @@
     </div>
   </main>
 
+  <!-- Settle Debtor Date Modal -->
+  <div id="settle-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="pop-card max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-bold text-lg text-[#172554]">✅ บันทึกรับชำระหนี้เครดิต</h3>
+        <button type="button" onclick="closeSettleModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs space-y-1">
+        <p class="font-bold text-slate-800" id="settle-customer-label">ลูกค้า</p>
+        <p class="text-slate-600" id="settle-item-label">รายการ</p>
+        <p class="font-cute font-bold text-base text-amber-700" id="settle-amount-label">฿0</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่รับเงินชำระ</label>
+        <input type="date" id="settle-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางที่ลูกค้าโอน/จ่าย</label>
+        <select id="settle-method" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium">
+          <option value="เงินโอน">📲 เงินโอน</option>
+          <option value="เงินสด">💵 เงินสด</option>
+        </select>
+      </div>
+      <button type="button" onclick="confirmSettleDebtor()" class="pop-btn w-full bg-emerald-400 hover:bg-emerald-300 text-[#172554] font-bold py-2.5 rounded-2xl text-sm cursor-pointer">
+        💰 ยืนยันรับเงินเข้ากองกลาง
+      </button>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="pop-card max-w-lg w-full p-6 space-y-4">
@@ -412,6 +462,11 @@
       </div>
 
       <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่จ่ายปันผล</label>
+        <input type="date" id="div-date" required class="w-full rounded-2xl border-2 border-slate-300 px-3.5 py-2 text-sm font-medium outline-none bg-white" />
+      </div>
+
+      <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">กำหนดเงินทุนหมุนเวียนคงค้างในร้าน (บาท)</label>
         <input type="number" id="div-keep-capital" value="4000" oninput="calculateSuggestedDividend()" class="w-full rounded-2xl border-2 border-slate-300 px-3.5 py-2 text-sm font-bold outline-none" />
         <p class="text-[11px] text-slate-500 mt-1">ยอดส่วนเกินที่แนะนำให้ปันผลได้: <strong id="div-suggested" class="text-emerald-600">฿120</strong></p>
@@ -446,7 +501,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "partner_ab_accounting_v4";
+    const STORAGE_KEY = "partner_ab_accounting_v5";
     const API_URL_STORAGE_KEY = "partner_ab_apps_script_url";
     const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwl9tGx_JobR0JugykEyQ0EBX7pRhJJi5oQXT3ZSz8u98DTf7ezeG-kN9yzzf6lsT7sog/exec";
 
@@ -536,6 +591,29 @@
     };
 
     let appState = loadState();
+    let pendingSettleDebtorId = null;
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split("T")[0];
+    }
+
+    function formatDisplayDate(isoDateStr) {
+      if (!isoDateStr) return getTodayISO();
+      const parts = isoDateStr.split("-");
+      if (parts.length !== 3) return isoDateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+    }
+
+    function setAllDefaultDates() {
+      const today = getTodayISO();
+      ["sell-date", "buy-date", "partner-date", "invest-date", "div-date", "settle-date"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = today;
+      });
+    }
 
     function getApiUrl() {
       return localStorage.getItem(API_URL_STORAGE_KEY) || DEFAULT_APPS_SCRIPT_URL;
@@ -625,11 +703,6 @@
       setTimeout(() => {
         t.classList.add("translate-y-24", "opacity-0");
       }, 3200);
-    }
-
-    function getNowStr() {
-      const d = new Date();
-      return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short" }) + " " + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
     }
 
     function switchTab(tab) {
@@ -724,6 +797,8 @@
 
     function handleSellSubmit(e) {
       e.preventDefault();
+      const rawDate = document.getElementById("sell-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
       const stockId = document.getElementById("sell-item-select").value;
       const qty = Number(document.getElementById("sell-qty").value || 0);
       const totalPrice = Number(document.getElementById("sell-total-price").value || 0);
@@ -757,12 +832,14 @@
           item: itemName + " (" + qty + " ชิ้น)",
           amount: totalPrice,
           cost: totalCost,
-          date: getNowStr()
+          date: displayDate,
+          rawDate
         });
 
         appState.transactions.unshift({
           id: "TX-" + Date.now(),
-          date: getNowStr(),
+          date: displayDate,
+          rawDate,
           lot: lotName,
           type: "ขายเครดิต",
           item: itemName,
@@ -781,7 +858,8 @@
 
         appState.transactions.unshift({
           id: "TX-" + Date.now(),
-          date: getNowStr(),
+          date: displayDate,
+          rawDate,
           lot: lotName,
           type: "ขาย" + paymentMethod,
           item: itemName,
@@ -852,6 +930,8 @@
 
     function handleBuySubmit(e) {
       e.preventDefault();
+      const rawDate = document.getElementById("buy-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
       const lotName = document.getElementById("buy-lot-name").value.trim();
       const goodsCost = Number(document.getElementById("buy-total-goods-cost").value || 0);
       const shipCost = Number(document.getElementById("buy-shipping-cost").value || 0);
@@ -882,13 +962,16 @@
           name: it.name,
           qtyTotal: it.qty,
           qtySold: 0,
-          unitCost: Number(unitCost.toFixed(2))
+          unitCost: Number(unitCost.toFixed(2)),
+          date: displayDate,
+          rawDate
         });
       });
 
       appState.transactions.unshift({
         id: "TX-" + Date.now(),
-        date: getNowStr(),
+        date: displayDate,
+        rawDate,
         lot: lotName,
         type: "ซื้อเข้าสต็อก",
         item: lotName + " (" + items.length + " รายการ)",
@@ -934,6 +1017,8 @@
 
     function handlePartnerBuySubmit(e) {
       e.preventDefault();
+      const rawDate = document.getElementById("partner-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
       const buyer = document.getElementById("partner-buyer").value;
       const stockId = document.getElementById("partner-item-select").value;
       const qty = Number(document.getElementById("partner-qty").value || 0);
@@ -957,7 +1042,8 @@
 
       appState.transactions.unshift({
         id: "TX-" + Date.now(),
-        date: getNowStr(),
+        date: displayDate,
+        rawDate,
         lot: stockItem.lot,
         type: "หุ้นส่วนซื้อใช้เอง",
         item: stockItem.name + " (" + buyer + " จ่ายสด)",
@@ -976,6 +1062,8 @@
 
     function handleInvestSubmit(e) {
       e.preventDefault();
+      const rawDate = document.getElementById("invest-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
       const invA = Number(document.getElementById("invest-a").value || 0);
       const invB = Number(document.getElementById("invest-b").value || 0);
       const note = document.getElementById("invest-note").value.trim() || "ลงขันเพิ่มทุน";
@@ -988,7 +1076,8 @@
 
       appState.transactions.unshift({
         id: "TX-" + Date.now(),
-        date: getNowStr(),
+        date: displayDate,
+        rawDate,
         lot: "-",
         type: "ลงขันเพิ่มทุน",
         item: note + " (A: " + invA + " / B: " + invB + ")",
@@ -1029,6 +1118,7 @@
                 <span class="text-xs font-bold text-emerald-700">เหลือ ${rem} / ${s.qtyTotal} ชิ้น</span>
               </div>
               <p class="font-bold text-sm text-slate-800 mt-1">${s.name}</p>
+              ${s.date ? `<p class="text-[10px] text-slate-400 mt-0.5">รับเข้า: ${s.date}</p>` : ""}
             </div>
             <div class="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
               <span>ทุน: <strong>${formatBaht(s.unitCost)}</strong>/ชิ้น</span>
@@ -1093,21 +1183,45 @@
       list.innerHTML = appState.debtors.map(d => `
         <div class="border-2 border-amber-200 bg-amber-50/60 rounded-2xl p-3 flex items-center justify-between gap-2">
           <div>
-            <p class="font-bold text-xs sm:text-sm text-slate-800">${d.customer}</p>
+            <div class="flex items-center gap-1.5">
+              <p class="font-bold text-xs sm:text-sm text-slate-800">${d.customer}</p>
+              <span class="text-[10px] text-slate-400">(${d.date})</span>
+            </div>
             <p class="text-[11px] text-slate-600">${d.item}</p>
             <p class="font-cute font-bold text-amber-700 text-sm mt-0.5">${formatBaht(d.amount)}</p>
           </div>
-          <button type="button" onclick="settleDebtor('${d.id}')" class="pop-btn bg-emerald-400 hover:bg-emerald-300 text-[#172554] text-xs font-bold px-3 py-2 rounded-xl shrink-0 cursor-pointer">
+          <button type="button" onclick="openSettleModal('${d.id}')" class="pop-btn bg-emerald-400 hover:bg-emerald-300 text-[#172554] text-xs font-bold px-3 py-2 rounded-xl shrink-0 cursor-pointer">
             ✅ รับชำระแล้ว
           </button>
         </div>
       `).join("");
     }
 
-    function settleDebtor(debtorId) {
-      const idx = appState.debtors.findIndex(d => d.id === debtorId);
+    function openSettleModal(debtorId) {
+      const d = appState.debtors.find(item => item.id === debtorId);
+      if (!d) return;
+      pendingSettleDebtorId = debtorId;
+      document.getElementById("settle-customer-label").textContent = "ลูกค้า: " + d.customer;
+      document.getElementById("settle-item-label").textContent = d.item;
+      document.getElementById("settle-amount-label").textContent = formatBaht(d.amount);
+      document.getElementById("settle-date").value = getTodayISO();
+      document.getElementById("settle-modal").classList.remove("hidden");
+    }
+
+    function closeSettleModal() {
+      pendingSettleDebtorId = null;
+      document.getElementById("settle-modal").classList.add("hidden");
+    }
+
+    function confirmSettleDebtor() {
+      if (!pendingSettleDebtorId) return;
+      const idx = appState.debtors.findIndex(d => d.id === pendingSettleDebtorId);
       if (idx === -1) return;
       const d = appState.debtors[idx];
+
+      const rawDate = document.getElementById("settle-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
+      const method = document.getElementById("settle-method").value;
 
       const profit = Number(d.amount || 0) - Number(d.cost || 0);
       appState.cash += Number(d.amount || 0);
@@ -1116,7 +1230,8 @@
 
       appState.transactions.unshift({
         id: "TX-" + Date.now(),
-        date: getNowStr(),
+        date: displayDate,
+        rawDate,
         lot: "-",
         type: "รับชำระหนี้",
         item: "รับชำระหนี้เครดิต: " + d.item,
@@ -1124,10 +1239,11 @@
         amount: d.amount,
         cost: d.cost,
         profit,
-        paymentMethod: "เงินโอน/สด",
+        paymentMethod: method,
         customer: d.customer
       });
 
+      closeSettleModal();
       saveState(true);
       renderAll();
       showToast("รับชำระหนี้จาก " + d.customer + " (" + formatBaht(d.amount) + ") เข้ากองกลางแล้ว!");
@@ -1147,7 +1263,7 @@
             <div class="space-y-0.5">
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeColor}">${t.type}</span>
-                <span class="text-slate-400 text-[10px]">${t.date}</span>
+                <span class="text-slate-500 font-semibold text-[11px]">📅 ${t.date}</span>
               </div>
               <p class="font-semibold text-slate-800">${t.item}</p>
               <p class="text-[11px] text-slate-500">ลูกค้า/ผู้เกี่ยวข้อง: ${t.customer} • ${t.paymentMethod}</p>
@@ -1186,6 +1302,7 @@
       document.getElementById("div-modal-cash").textContent = formatBaht(appState.cash);
       const netProfitUnpaid = Math.max(0, appState.profitTotal - (appState.dividendPaidA + appState.dividendPaidB));
       document.getElementById("div-modal-profit").textContent = formatBaht(netProfitUnpaid);
+      document.getElementById("div-date").value = getTodayISO();
       calculateSuggestedDividend();
       document.getElementById("dividend-modal").classList.remove("hidden");
     }
@@ -1210,6 +1327,8 @@
         alert("เงินสดในกองกลางไม่เพียงพอสำหรับจ่ายปันผลยอดนี้ครับ");
         return;
       }
+      const rawDate = document.getElementById("div-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
       const each = total / 2;
       appState.cash -= total;
       appState.dividendPaidA += each;
@@ -1217,7 +1336,8 @@
 
       appState.transactions.unshift({
         id: "TX-" + Date.now(),
-        date: getNowStr(),
+        date: displayDate,
+        rawDate,
         lot: "-",
         type: "จ่ายปันผลคืน",
         item: "จ่ายปันผลคืนหุ้นส่วน (คนละ " + formatBaht(each) + ")",
@@ -1255,7 +1375,7 @@
         t.id, t.date, t.lot, t.type, '"' + t.item + '"', t.qty, t.amount, t.cost, t.profit, t.paymentMethod, '"' + t.customer + '"'
       ]);
       const csvLines = [headers.join(",")].concat(rows.map(r => r.join(",")));
-      const csvContent = "\uFEFF" + csvLines.join("\n");
+      const csvContent = "﻿" + csvLines.join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1265,6 +1385,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      setAllDefaultDates();
       initBuyRows();
       renderAll();
       syncFromCloud(false);
