@@ -1,0 +1,49 @@
+<script>
+  // ใส่ URL ที่ได้จากการ Deploy Google Apps Script ตรงนี้
+  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwl9tGx_JobR0JugykEyQ0EBX7pRhJJi5oQXT3ZSz8u98DTf7ezeG-kN9yzzf6lsT7sog/exec";
+
+  // 1. ดึงข้อมูลล่าสุดจาก Google Sheets ทันทีที่เปิดหน้าเว็บ
+  async function syncFromCloud() {
+    if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("วาง_URL")) return;
+    try {
+      showToast("กำลังซิงก์ข้อมูลล่าสุดจาก Google Sheets...");
+      const res = await fetch(GOOGLE_SHEET_API_URL);
+      const result = await res.json();
+      if (result.status === "success" && result.data) {
+        appState = result.data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        renderAll();
+        showToast("อัปเดตข้อมูลตรงกับ Google Sheets แล้ว!");
+      }
+    } catch (err) {
+      console.error("Cloud Sync Error:", err);
+    }
+  }
+
+  // 2. ขยายฟังก์ชัน saveState เดิม ให้ส่งข้อมูลขึ้น Google Sheets ทุกครั้งที่มีการบันทึก
+  const originalSaveState = saveState;
+  saveState = async function() {
+    originalSaveState(); // บันทึกลงเครื่องก่อนทันที
+    if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("วาง_URL")) return;
+    
+    try {
+      await fetch(GOOGLE_SHEET_API_URL, {
+        method: "POST",
+        mode: "no-cors", // ป้องกันปัญหา CORS ของเบราว์เซอร์เมื่อยิงเข้า Apps Script
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "saveState",
+          data: appState
+        })
+      });
+      console.log("Synced to Google Sheets");
+    } catch (err) {
+      console.error("Save to Cloud Error:", err);
+    }
+  };
+
+  // เรียกซิงก์ข้อมูลเมื่อโหลดหน้าเว็บเสร็จ
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(syncFromCloud, 500);
+  });
+</script>
