@@ -88,7 +88,7 @@
       <div class="pop-card p-4 bg-[#172554] text-white">
         <p class="text-xs text-blue-200 font-medium">💰 เงินสดกองกลางปัจจุบัน</p>
         <p id="kpi-cash" class="font-cute text-2xl sm:text-3xl font-bold mt-1">฿4,120</p>
-        <p class="text-[11px] text-blue-300 mt-1">เงินสด + เงินโอนในบัญชี</p>
+        <p class="text-[11px] text-blue-300 mt-1">หักยอดสั่งซื้อที่จ่ายแล้ว</p>
       </div>
 
       <div class="pop-card p-4">
@@ -104,7 +104,7 @@
       </div>
 
       <div class="pop-card p-4">
-        <p class="text-xs text-slate-500 font-medium">📦 สต็อกสินค้าคงเหลือ</p>
+        <p class="text-xs text-slate-500 font-medium">📦 สต็อกพร้อมขาย</p>
         <p id="kpi-stock-qty" class="font-cute text-2xl sm:text-3xl font-bold text-[#172554] mt-1">1 ชิ้น</p>
         <p id="kpi-stock-val" class="text-[11px] text-slate-400 mt-1">มูลค่าทุน ฿350</p>
       </div>
@@ -113,8 +113,23 @@
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Stock Inventory Grouped by Product Name (with Sub-Lots) -->
-        <div class="pop-card p-5 lg:col-span-7 lg:col-start-6 lg:row-start-2">
+      <!-- Stock Inventory & Pending Inbound Lots -->
+      <div class="space-y-6 lg:col-span-7 lg:col-start-6 lg:row-start-2">
+
+        <!-- Pending Inbound Orders Card (Shown when there are pending items, or always compactly) -->
+        <div id="pending-inbound-card" class="pop-card p-5 bg-sky-50/70 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-cute font-bold text-lg text-[#172554]">🚚 สินค้าสั่งซื้อแล้ว — รอของมาถึง</h2>
+              <p class="text-[11px] text-slate-600">ตัดเงินสดกองกลางไปแล้ว แต่ยังไม่นับเข้าสต็อกพร้อมขายจนกว่าจะกดรับของ</p>
+            </div>
+            <span id="pending-badge-count" class="text-xs bg-amber-400 text-[#172554] px-3 py-1 rounded-full font-bold">0 Lot</span>
+          </div>
+          <div id="pending-inbound-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Stock Inventory Grouped by Product Name (with Sub-Lots) -->
+        <div class="pop-card p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="font-cute font-bold text-lg text-[#172554]">📦 สต็อกสินค้าคงเหลือ (แยกตามสินค้า)</h2>
@@ -125,265 +140,304 @@
           <div id="stock-list-grid" class="grid grid-cols-1 gap-3.5"></div>
         </div>
 
-      <!-- Partner 50:50 Equity Summary -->
-        <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-1">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-cute font-bold text-lg text-[#172554]">🤝 สรุปสิทธิ์หุ้นส่วน (50 : 50)</h2>
-            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">สมดุล 50:50</span>
-          </div>
+      </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm border-collapse">
-              <thead>
-                <tr class="bg-[#172554] text-white">
-                  <th class="py-2 px-3 text-left rounded-tl-xl">รายการ</th>
-                  <th class="py-2 px-2 text-right">นาย A</th>
-                  <th class="py-2 px-2 text-right rounded-tr-xl">นาย B</th>
-                </tr>
-              </thead>
-              <tbody id="partner-equity-tbody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
+      <!-- Partner 50:50 Equity Summary -->
+      <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-1">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-cute font-bold text-lg text-[#172554]">🤝 สรุปสิทธิ์หุ้นส่วน (50 : 50)</h2>
+          <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">สมดุล 50:50</span>
         </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-[#172554] text-white">
+                <th class="py-2 px-3 text-left rounded-tl-xl">รายการ</th>
+                <th class="py-2 px-2 text-right">นาย A</th>
+                <th class="py-2 px-2 text-right rounded-tr-xl">นาย B</th>
+              </tr>
+            </thead>
+            <tbody id="partner-equity-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- Action Tabs Card -->
-        <div class="pop-card p-5 lg:col-span-7 lg:col-start-6 lg:row-start-1">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
-            <button type="button" id="tab-btn-sell" onclick="switchTab('sell')" class="tab-active py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-              🛍️ บันทึกขาย
-            </button>
-            <button type="button" id="tab-btn-buy" onclick="switchTab('buy')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-              📦 ซื้อเข้า Lot
-            </button>
-            <button type="button" id="tab-btn-partner" onclick="switchTab('partner')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-              🙋‍♂️ หุ้นส่วนซื้อใช้
-            </button>
-            <button type="button" id="tab-btn-invest" onclick="switchTab('invest')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-              ➕ ลงขันเพิ่มทุน
-            </button>
+      <div class="pop-card p-5 lg:col-span-7 lg:col-start-6 lg:row-start-1">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+          <button type="button" id="tab-btn-sell" onclick="switchTab('sell')" class="tab-active py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
+            🛍️ บันทึกขาย
+          </button>
+          <button type="button" id="tab-btn-buy" onclick="switchTab('buy')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
+            📦 ซื้อเข้า Lot
+          </button>
+          <button type="button" id="tab-btn-partner" onclick="switchTab('partner')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
+            🙋‍♂️ หุ้นส่วนซื้อใช้
+          </button>
+          <button type="button" id="tab-btn-invest" onclick="switchTab('invest')" class="tab-inactive py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
+            ➕ ลงขันเพิ่มทุน
+          </button>
+        </div>
+
+        <!-- TAB 1: SELL -->
+        <form id="form-sell" onsubmit="handleSellSubmit(event)" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-cute font-bold text-lg text-[#172554]">🛍️ บันทึกการขายสินค้า</h2>
+            <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">ตัดสต็อกอัตโนมัติ</span>
           </div>
 
-          <!-- TAB 1: SELL -->
-          <form id="form-sell" onsubmit="handleSellSubmit(event)" class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="font-cute font-bold text-lg text-[#172554]">🛍️ บันทึกการขายสินค้า</h2>
-              <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">ตัดสต็อกอัตโนมัติ</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ทำรายการ</label>
-                <input type="date" id="sell-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกสินค้าจากสต็อก</label>
-                <select id="sell-item-select" onchange="onSelectStockItem()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
-                </select>
-              </div>
-            </div>
-
-            <div id="sell-custom-name-wrap" class="hidden">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ระบุชื่อสินค้าเอง</label>
-              <input type="text" id="sell-custom-name" placeholder="เช่น เสื้อยืด Lot 03" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน (ชิ้น)</label>
-                <input type="number" id="sell-qty" min="1" value="1" oninput="updateSellPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาขายรวมทั้งบิล (บาท)</label>
-                <input type="number" id="sell-total-price" min="0" step="any" placeholder="0" oninput="updateSellPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางชำระเงิน</label>
-                <select id="sell-payment-method" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
-                  <option value="เงินโอน">📲 เงินโอน (เข้ากองกลาง)</option>
-                  <option value="เงินสด">💵 เงินสด (เข้ากองกลาง)</option>
-                  <option value="เครดิต">⏳ เครดิต (ค้างชำระ)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อลูกค้า</label>
-                <input type="text" id="sell-customer-name" placeholder="ระบุชื่อลูกค้า (ถ้ามี)" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
-              </div>
-            </div>
-
-            <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-between text-xs sm:text-sm">
-              <span class="text-slate-600">ต้นทุนบิลนี้: <strong id="sell-cost-preview" class="text-slate-800">฿350</strong></span>
-              <span class="text-slate-600">กำไรคาดการณ์: <strong id="sell-profit-preview" class="text-emerald-600 font-bold">฿0</strong></span>
-            </div>
-
-            <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
-              ✅ บันทึกรายการขาย
-            </button>
-          </form>
-
-          <!-- TAB 2: BUY LOT -->
-          <form id="form-buy" onsubmit="handleBuySubmit(event)" class="space-y-4 hidden">
-            <div class="flex items-center justify-between">
-              <h2 class="font-cute font-bold text-lg text-[#172554]">📦 บันทึกซื้อเข้าสต็อก (ระบุ Lot)</h2>
-              <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">หารต้นทุนเฉลี่ยทั้ง Lot</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่สั่งซื้อ / รับเข้า</label>
-                <input type="date" id="buy-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ / รหัส Lot</label>
-                <input type="text" id="buy-lot-name" placeholder="เช่น Lot 03" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าสินค้ารวมทั้ง Lot (บาท)</label>
-                <input type="number" id="buy-total-goods-cost" min="0" step="any" placeholder="เช่น 4000" oninput="updateBuyPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าส่ง + แพ็กทั้ง Lot (บาท)</label>
-                <input type="number" id="buy-shipping-cost" min="0" step="any" value="0" oninput="updateBuyPreview()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-600">รายการสินค้าใน Lot นี้ (ราคาเฉลี่ยเท่ากัน)</label>
-                <button type="button" onclick="addBuyItemRow()" class="text-xs bg-blue-100 hover:bg-blue-200 text-[#172554] font-bold px-3 py-1 rounded-xl cursor-pointer">
-                  + เพิ่มรายการสินค้า
-                </button>
-              </div>
-              <div id="buy-items-container" class="space-y-2"></div>
-            </div>
-
-            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <span>จำนวนรวม: <strong id="buy-total-qty">0 ชิ้น</strong></span>
-              <span>จ่ายรวม: <strong id="buy-grand-total" class="text-[#172554]">฿0</strong></span>
-              <span>ต้นทุนเฉลี่ย/ชิ้น: <strong id="buy-unit-cost" class="text-emerald-700">฿0.00</strong></span>
-            </div>
-
-            <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
-              📥 บันทึกซื้อเข้าและตัดเงินกองกลาง
-            </button>
-          </form>
-
-          <!-- TAB 3: PARTNER BUY PERSONAL -->
-          <form id="form-partner" onsubmit="handlePartnerBuySubmit(event)" class="space-y-4 hidden">
-            <div class="flex items-center justify-between">
-              <h2 class="font-cute font-bold text-lg text-[#172554]">🙋‍♂️ หุ้นส่วนซื้อใช้เอง (จ่ายสด)</h2>
-              <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">ไม่หักลบสิทธิ์ 50:50</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ซื้อใช้เอง</label>
-                <input type="date" id="partner-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้ซื้อไปใช้เอง</label>
-                <select id="partner-buyer" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-bold">
-                  <option value="หุ้นส่วน A">หุ้นส่วน A</option>
-                  <option value="หุ้นส่วน B">หุ้นส่วน B</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน (ชิ้น)</label>
-                <input type="number" id="partner-qty" min="1" value="1" oninput="updatePartnerBuyPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-            </div>
-
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ทำรายการ</label>
+              <input type="date" id="sell-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+            </div>
+            <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกสินค้าจากสต็อก</label>
-              <select id="partner-item-select" onchange="updatePartnerBuyPreview()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
+              <select id="sell-item-select" onchange="onSelectStockItem()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
               </select>
             </div>
+          </div>
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ยอดเงินที่จ่ายเข้ากองกลาง (บาท)</label>
-                <input type="number" id="partner-pay-amount" min="0" step="any" oninput="updatePartnerProfitOnly()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางโอนเข้ากองกลาง</label>
-                <select id="partner-pay-method" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
-                  <option value="เงินโอน">📲 เงินโอน</option>
-                  <option value="เงินสด">💵 เงินสด</option>
-                </select>
-              </div>
-            </div>
+          <div id="sell-custom-name-wrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ระบุชื่อสินค้าเอง</label>
+            <input type="text" id="sell-custom-name" placeholder="เช่น เสื้อยืด Lot 03" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
+          </div>
 
-            <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-between text-xs sm:text-sm">
-              <span>ราคาทุนรวม: <strong id="partner-cost-preview">฿350</strong></span>
-              <span>ส่วนต่างกำไรเข้ากองกลาง: <strong id="partner-profit-preview" class="text-emerald-600">฿0</strong></span>
-            </div>
-
-            <button type="submit" class="pop-btn w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
-              💸 ยืนยันหุ้นส่วนจ่ายเงินซื้อใช้เอง
-            </button>
-          </form>
-
-          <!-- TAB 4: INVEST MORE -->
-          <form id="form-invest" onsubmit="handleInvestSubmit(event)" class="space-y-4 hidden">
-            <div class="flex items-center justify-between">
-              <h2 class="font-cute font-bold text-lg text-[#172554]">➕ ลงขันเพิ่มเงินทุนกองกลาง</h2>
-              <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">เพิ่มทุนหมุนเวียน</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ลงขัน</label>
-                <input type="date" id="invest-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน A ลงเพิ่ม (บาท)</label>
-                <input type="number" id="invest-a" min="0" step="any" value="0" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน B ลงเพิ่ม (บาท)</label>
-                <input type="number" id="invest-b" min="0" step="any" value="0" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
-              </div>
-            </div>
-
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุการลงขัน</label>
-              <input type="text" id="invest-note" placeholder="เช่น เพิ่มทุนสั่งของ Lot 04" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน (ชิ้น)</label>
+              <input type="number" id="sell-qty" min="1" value="1" oninput="updateSellPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาขายรวมทั้งบิล (บาท)</label>
+              <input type="number" id="sell-total-price" min="0" step="any" placeholder="0" oninput="updateSellPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
+            </div>
+          </div>
 
-            <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
-              💰 บันทึกเพิ่มเงินทุนเข้ากองกลาง
-            </button>
-          </form>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางชำระเงิน</label>
+              <select id="sell-payment-method" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
+                <option value="เงินโอน">📲 เงินโอน (เข้ากองกลาง)</option>
+                <option value="เงินสด">💵 เงินสด (เข้ากองกลาง)</option>
+                <option value="เครดิต">⏳ เครดิต (ค้างชำระ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อลูกค้า</label>
+              <input type="text" id="sell-customer-name" placeholder="ระบุชื่อลูกค้า (ถ้ามี)" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-slate-600">ต้นทุนบิลนี้: <strong id="sell-cost-preview" class="text-slate-800">฿350</strong></span>
+            <span class="text-slate-600">กำไรคาดการณ์: <strong id="sell-profit-preview" class="text-emerald-600 font-bold">฿0</strong></span>
+          </div>
+
+          <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
+            ✅ บันทึกรายการขาย
+          </button>
+        </form>
+
+        <!-- TAB 2: BUY LOT -->
+        <form id="form-buy" onsubmit="handleBuySubmit(event)" class="space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="font-cute font-bold text-lg text-[#172554]">📦 บันทึกซื้อเข้าสต็อก (ระบุ Lot)</h2>
+            <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">หารต้นทุนเฉลี่ยทั้ง Lot</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่สั่งซื้อ / จ่ายเงิน</label>
+              <input type="date" id="buy-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ / รหัส Lot</label>
+              <input type="text" id="buy-lot-name" placeholder="เช่น Lot 03" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+          </div>
+
+          <!-- Receive Status Choice -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-2">
+            <label class="block text-xs font-bold text-[#172554]">สถานะการรับสินค้าของ Lot นี้</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-amber-300 bg-amber-50/80 cursor-pointer text-xs font-semibold text-slate-800">
+                <input type="radio" name="buy-receive-status" value="pending" checked onchange="updateBuyButtonLabel()" class="accent-[#172554] w-4 h-4" />
+                <span>🚚 สั่งซื้อแล้ว (รอของมาถึง)</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer text-xs font-semibold text-slate-800">
+                <input type="radio" name="buy-receive-status" value="received" onchange="updateBuyButtonLabel()" class="accent-[#172554] w-4 h-4" />
+                <span>✅ รับของเข้าสต็อกทันที</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าสินค้ารวมทั้ง Lot (บาท)</label>
+              <input type="number" id="buy-total-goods-cost" min="0" step="any" placeholder="เช่น 4000" oninput="updateBuyPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าส่ง + แพ็กทั้ง Lot (บาท)</label>
+              <input type="number" id="buy-shipping-cost" min="0" step="any" value="0" oninput="updateBuyPreview()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-600">รายการสินค้าใน Lot นี้ (ราคาเฉลี่ยเท่ากัน)</label>
+              <button type="button" onclick="addBuyItemRow()" class="text-xs bg-blue-100 hover:bg-blue-200 text-[#172554] font-bold px-3 py-1 rounded-xl cursor-pointer">
+                + เพิ่มรายการสินค้า
+              </button>
+            </div>
+            <div id="buy-items-container" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span>จำนวนรวม: <strong id="buy-total-qty">0 ชิ้น</strong></span>
+            <span>จ่ายรวม: <strong id="buy-grand-total" class="text-[#172554]">฿0</strong></span>
+            <span>ต้นทุนเฉลี่ย/ชิ้น: <strong id="buy-unit-cost" class="text-emerald-700">฿0.00</strong></span>
+          </div>
+
+          <button type="submit" id="buy-submit-btn" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
+            🚚 บันทึกสั่งซื้อและตัดเงินกองกลาง (รอรับของ)
+          </button>
+        </form>
+
+        <!-- TAB 3: PARTNER BUY PERSONAL -->
+        <form id="form-partner" onsubmit="handlePartnerBuySubmit(event)" class="space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="font-cute font-bold text-lg text-[#172554]">🙋‍♂️ หุ้นส่วนซื้อใช้เอง (จ่ายสด)</h2>
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">ไม่หักลบสิทธิ์ 50:50</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ซื้อใช้เอง</label>
+              <input type="date" id="partner-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้ซื้อไปใช้เอง</label>
+              <select id="partner-buyer" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-bold">
+                <option value="หุ้นส่วน A">หุ้นส่วน A</option>
+                <option value="หุ้นส่วน B">หุ้นส่วน B</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน (ชิ้น)</label>
+              <input type="number" id="partner-qty" min="1" value="1" oninput="updatePartnerBuyPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกสินค้าจากสต็อก</label>
+            <select id="partner-item-select" onchange="updatePartnerBuyPreview()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ยอดเงินที่จ่ายเข้ากองกลาง (บาท)</label>
+              <input type="number" id="partner-pay-amount" min="0" step="any" oninput="updatePartnerProfitOnly()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางโอนเข้ากองกลาง</label>
+              <select id="partner-pay-method" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2.5 text-sm outline-none bg-white font-medium">
+                <option value="เงินโอน">📲 เงินโอน</option>
+                <option value="เงินสด">💵 เงินสด</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-between text-xs sm:text-sm">
+            <span>ราคาทุนรวม: <strong id="partner-cost-preview">฿350</strong></span>
+            <span>ส่วนต่างกำไรเข้ากองกลาง: <strong id="partner-profit-preview" class="text-emerald-600">฿0</strong></span>
+          </div>
+
+          <button type="submit" class="pop-btn w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
+            💸 ยืนยันหุ้นส่วนจ่ายเงินซื้อใช้เอง
+          </button>
+        </form>
+
+        <!-- TAB 4: INVEST MORE -->
+        <form id="form-invest" onsubmit="handleInvestSubmit(event)" class="space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="font-cute font-bold text-lg text-[#172554]">➕ ลงขันเพิ่มเงินทุนกองกลาง</h2>
+            <span class="text-xs bg-blue-100 text-[#172554] px-2.5 py-1 rounded-full font-semibold">เพิ่มทุนหมุนเวียน</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ลงขัน</label>
+              <input type="date" id="invest-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3 py-2 text-sm outline-none bg-white font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน A ลงเพิ่ม (บาท)</label>
+              <input type="number" id="invest-a" min="0" step="any" value="0" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน B ลงเพิ่ม (บาท)</label>
+              <input type="number" id="invest-b" min="0" step="any" value="0" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุการลงขัน</label>
+            <input type="text" id="invest-note" placeholder="เช่น เพิ่มทุนสั่งของ Lot 04" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
+          </div>
+
+          <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-3 rounded-2xl text-sm cursor-pointer">
+            💰 บันทึกเพิ่มเงินทุนเข้ากองกลาง
+          </button>
+        </form>
+      </div>
 
       <!-- Credit Debtors List -->
-        <div id="debtors-section" class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-2">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-cute font-bold text-lg text-[#172554]">⏳ รายการลูกหนี้เครดิตค้างชำระ</h2>
-            <span id="debtors-count-badge" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">1 รายการ</span>
-          </div>
-          <div id="debtors-list" class="space-y-2.5"></div>
+      <div id="debtors-section" class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-2">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-cute font-bold text-lg text-[#172554]">⏳ รายการลูกหนี้เครดิตค้างชำระ</h2>
+          <span id="debtors-count-badge" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">1 รายการ</span>
         </div>
+        <div id="debtors-list" class="space-y-2.5"></div>
+      </div>
 
       <!-- Recent Transactions with Edit & Delete -->
-        <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-3">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="font-cute font-bold text-lg text-[#172554]">🧾 ประวัติรายการล่าสุด</h2>
-              <p class="text-[10px] text-slate-400">กดปุ่ม ✏️ เพื่อแก้ไขหรือลบรายการที่บันทึกผิดได้</p>
-            </div>
-            <button type="button" onclick="openResetModal()" class="text-[11px] text-rose-500 hover:underline font-medium cursor-pointer">รีเซ็ตข้อมูลเริ่มต้น</button>
+      <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-3">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-cute font-bold text-lg text-[#172554]">🧾 ประวัติรายการล่าสุด</h2>
+            <p class="text-[10px] text-slate-400">กดปุ่ม ✏️ เพื่อแก้ไขหรือลบรายการที่บันทึกผิดได้</p>
           </div>
-          <div id="transactions-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          <button type="button" onclick="openResetModal()" class="text-[11px] text-rose-500 hover:underline font-medium cursor-pointer">รีเซ็ตข้อมูลเริ่มต้น</button>
         </div>
+        <div id="transactions-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+      </div>
 
     </div>
   </main>
+
+  <!-- Receive Pending Order Modal -->
+  <div id="receive-order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="pop-card max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-bold text-lg text-[#172554]">📦 ยืนยันรับสินค้าเข้าสต็อก</h3>
+        <button type="button" onclick="closeReceiveOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs space-y-1">
+        <p class="font-bold text-[#172554] text-sm" id="receive-lot-label">Lot</p>
+        <p class="text-slate-600" id="receive-items-label">รายการสินค้า</p>
+        <p class="text-slate-500" id="receive-cost-label">ยอดทุนที่จ่ายไปแล้ว: ฿0</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่สินค้ามาถึง / รับเข้าสต็อก</label>
+        <input type="date" id="receive-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+      </div>
+      <button type="button" onclick="confirmReceivePendingOrder()" class="pop-btn w-full bg-emerald-400 hover:bg-emerald-300 text-[#172554] font-bold py-2.5 rounded-2xl text-sm cursor-pointer">
+        ✅ นำสินค้าเข้าสต็อกพร้อมขายทันที
+      </button>
+    </div>
+  </div>
 
   <!-- Edit Transaction Modal -->
   <div id="edit-tx-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -578,7 +632,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "partner_ab_accounting_v6";
+    const STORAGE_KEY = "partner_ab_accounting_v7";
     const API_URL_STORAGE_KEY = "partner_ab_apps_script_url";
     const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwl9tGx_JobR0JugykEyQ0EBX7pRhJJi5oQXT3ZSz8u98DTf7ezeG-kN9yzzf6lsT7sog/exec";
 
@@ -591,6 +645,7 @@
       profitTotal: 360,
       dividendPaidA: 0,
       dividendPaidB: 0,
+      pendingOrders: [],
       stock: [
         {
           id: "STK-001",
@@ -676,6 +731,7 @@
 
     let appState = loadState();
     let pendingSettleDebtorId = null;
+    let pendingReceiveOrderId = null;
     let editingTxId = null;
 
     function getTodayISO() {
@@ -694,7 +750,7 @@
 
     function setAllDefaultDates() {
       const today = getTodayISO();
-      ["sell-date", "buy-date", "partner-date", "invest-date", "div-date", "settle-date"].forEach(id => {
+      ["sell-date", "buy-date", "partner-date", "invest-date", "div-date", "settle-date", "receive-date"].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
@@ -706,8 +762,12 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("partner_ab_accounting_v5");
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("partner_ab_accounting_v6");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.pendingOrders)) parsed.pendingOrders = [];
+          return parsed;
+        }
       } catch (e) {
         console.error(e);
       }
@@ -761,6 +821,7 @@
 
         if (result.status === "success" && result.data) {
           appState = result.data;
+          if (!Array.isArray(appState.pendingOrders)) appState.pendingOrders = [];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           renderAll();
           setSyncStatus("ok", "ข้อมูลตรงกับ Google Sheets แล้ว");
@@ -807,6 +868,7 @@
 
     function renderAll() {
       renderKPIs();
+      renderPendingInbound();
       renderStockSelects();
       renderStockCards();
       renderPartnerEquity();
@@ -830,6 +892,116 @@
       });
       document.getElementById("kpi-stock-qty").textContent = remQty + " ชิ้น";
       document.getElementById("kpi-stock-val").textContent = "มูลค่าทุน " + formatBaht(remVal);
+    }
+
+    // --- PENDING INBOUND ORDERS (Ordered & Paid, Not Yet Arrived) ---
+    function renderPendingInbound() {
+      const card = document.getElementById("pending-inbound-card");
+      const list = document.getElementById("pending-inbound-list");
+      const badge = document.getElementById("pending-badge-count");
+
+      const orders = appState.pendingOrders || [];
+      if (orders.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      badge.textContent = orders.length + " Lot รอรับ";
+
+      list.innerHTML = orders.map(ord => {
+        const itemsSummary = ord.items.map(it => `${it.name} (${it.qty} ชิ้น)`).join(", ");
+        return `
+          <div class="bg-white border-2 border-sky-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-[#172554] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">${ord.lot}</span>
+                <span class="text-[11px] text-slate-500">สั่งซื้อวันที่: ${ord.date}</span>
+                <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">จ่ายแล้ว ${formatBaht(ord.grandTotal)}</span>
+              </div>
+              <p class="font-bold text-xs sm:text-sm text-slate-800">${itemsSummary}</p>
+              <p class="text-[11px] text-slate-500">รวม ${ord.totalQty} ชิ้น • ทุนเฉลี่ย <strong>${formatBaht(ord.unitCost)}</strong>/ชิ้น</p>
+            </div>
+            <button type="button" onclick="openReceiveOrderModal('${ord.id}')" class="pop-btn bg-emerald-400 hover:bg-emerald-300 text-[#172554] text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 cursor-pointer">
+              📦 กดรับสินค้าเข้าสต็อก
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openReceiveOrderModal(orderId) {
+      const ord = (appState.pendingOrders || []).find(o => o.id === orderId);
+      if (!ord) return;
+      pendingReceiveOrderId = orderId;
+      document.getElementById("receive-lot-label").textContent = "Lot: " + ord.lot + " (" + ord.totalQty + " ชิ้น)";
+      document.getElementById("receive-items-label").textContent = ord.items.map(i => `${i.name} x${i.qty}`).join(", ");
+      document.getElementById("receive-cost-label").textContent = "ยอดทุนที่ตัดเงินสดไปแล้ว: " + formatBaht(ord.grandTotal);
+      document.getElementById("receive-date").value = getTodayISO();
+      document.getElementById("receive-order-modal").classList.remove("hidden");
+    }
+
+    function closeReceiveOrderModal() {
+      pendingReceiveOrderId = null;
+      document.getElementById("receive-order-modal").classList.add("hidden");
+    }
+
+    function confirmReceivePendingOrder() {
+      if (!pendingReceiveOrderId) return;
+      const idx = (appState.pendingOrders || []).findIndex(o => o.id === pendingReceiveOrderId);
+      if (idx === -1) return;
+
+      const ord = appState.pendingOrders[idx];
+      const rawDate = document.getElementById("receive-date").value || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
+
+      const createdStockIds = [];
+      ord.items.forEach((it, i) => {
+        const stkId = "STK-" + Date.now() + "-" + i;
+        createdStockIds.push(stkId);
+        appState.stock.unshift({
+          id: stkId,
+          lot: ord.lot,
+          name: it.name,
+          qtyTotal: it.qty,
+          qtySold: 0,
+          unitCost: ord.unitCost,
+          date: displayDate,
+          rawDate
+        });
+      });
+
+      // Remove from pendingOrders
+      appState.pendingOrders.splice(idx, 1);
+
+      // Update original order transaction if exists, and log arrival transaction
+      const origTx = appState.transactions.find(t => t.pendingOrderId === ord.id);
+      if (origTx) {
+        origTx.stockIds = createdStockIds;
+        origTx.type = "ซื้อเข้าสต็อก";
+      }
+
+      appState.transactions.unshift({
+        id: "TX-" + Date.now(),
+        date: displayDate,
+        rawDate,
+        lot: ord.lot,
+        stockIds: createdStockIds,
+        receivedFromOrderSnapshot: JSON.parse(JSON.stringify(ord)),
+        type: "รับสินค้าเข้าสต็อก",
+        item: "รับของเข้าสต็อก " + ord.lot + " (" + ord.totalQty + " ชิ้น)",
+        qty: ord.totalQty,
+        amount: 0,
+        cost: ord.grandTotal,
+        profit: 0,
+        paymentMethod: "จ่ายเงินไปแล้วตอนสั่ง",
+        customer: "ซัพพลายเออร์"
+      });
+
+      closeReceiveOrderModal();
+      saveState(true);
+      renderAll();
+      showToast("รับสินค้า " + ord.lot + " เข้าสต็อกพร้อมขายแล้ว!");
     }
 
     function renderStockSelects() {
@@ -978,6 +1150,16 @@
       renderAll();
     }
 
+    function updateBuyButtonLabel() {
+      const status = document.querySelector('input[name="buy-receive-status"]:checked').value;
+      const btn = document.getElementById("buy-submit-btn");
+      if (status === "pending") {
+        btn.textContent = "🚚 บันทึกสั่งซื้อและตัดเงินกองกลาง (รอรับของ)";
+      } else {
+        btn.textContent = "📥 บันทึกซื้อเข้าสต็อกและตัดเงินกองกลางทันที";
+      }
+    }
+
     function createBuyItemRowHTML(name = "", qty = 1) {
       return `
         <div class="buy-item-row flex items-center gap-2">
@@ -1035,6 +1217,7 @@
       const goodsCost = Number(document.getElementById("buy-total-goods-cost").value || 0);
       const shipCost = Number(document.getElementById("buy-shipping-cost").value || 0);
       const grandTotal = goodsCost + shipCost;
+      const receiveStatus = document.querySelector('input[name="buy-receive-status"]:checked').value;
 
       const rows = document.querySelectorAll(".buy-item-row");
       let items = [];
@@ -1051,40 +1234,75 @@
 
       if (totalQty === 0) return;
 
-      const unitCost = grandTotal / totalQty;
+      const unitCost = Number((grandTotal / totalQty).toFixed(2));
+      // Deduct cash immediately in both cases so remaining cash is accurate!
       appState.cash -= grandTotal;
-      const createdStockIds = [];
 
-      items.forEach((it, idx) => {
-        const stkId = "STK-" + Date.now() + "-" + idx;
-        createdStockIds.push(stkId);
-        appState.stock.unshift({
-          id: stkId,
+      if (receiveStatus === "pending") {
+        const orderId = "ORD-" + Date.now();
+        appState.pendingOrders.unshift({
+          id: orderId,
           lot: lotName,
-          name: it.name,
-          qtyTotal: it.qty,
-          qtySold: 0,
-          unitCost: Number(unitCost.toFixed(2)),
           date: displayDate,
-          rawDate
+          rawDate,
+          items,
+          totalQty,
+          grandTotal,
+          unitCost
         });
-      });
 
-      appState.transactions.unshift({
-        id: "TX-" + Date.now(),
-        date: displayDate,
-        rawDate,
-        lot: lotName,
-        stockIds: createdStockIds,
-        type: "ซื้อเข้าสต็อก",
-        item: lotName + " (" + items.length + " รายการ)",
-        qty: totalQty,
-        amount: grandTotal,
-        cost: grandTotal,
-        profit: 0,
-        paymentMethod: "เงินโอนกองกลาง",
-        customer: "ซัพพลายเออร์"
-      });
+        appState.transactions.unshift({
+          id: "TX-" + Date.now(),
+          date: displayDate,
+          rawDate,
+          lot: lotName,
+          pendingOrderId: orderId,
+          type: "สั่งซื้อ (รอรับของ)",
+          item: lotName + " (" + items.length + " รายการ - รอของมาถึง)",
+          qty: totalQty,
+          amount: grandTotal,
+          cost: grandTotal,
+          profit: 0,
+          paymentMethod: "เงินโอนกองกลาง",
+          customer: "ซัพพลายเออร์"
+        });
+
+        showToast("บันทึกสั่งซื้อ " + lotName + " และตัดเงินสดแล้ว (รอรับของเข้าสต็อก)");
+      } else {
+        const createdStockIds = [];
+        items.forEach((it, idx) => {
+          const stkId = "STK-" + Date.now() + "-" + idx;
+          createdStockIds.push(stkId);
+          appState.stock.unshift({
+            id: stkId,
+            lot: lotName,
+            name: it.name,
+            qtyTotal: it.qty,
+            qtySold: 0,
+            unitCost,
+            date: displayDate,
+            rawDate
+          });
+        });
+
+        appState.transactions.unshift({
+          id: "TX-" + Date.now(),
+          date: displayDate,
+          rawDate,
+          lot: lotName,
+          stockIds: createdStockIds,
+          type: "ซื้อเข้าสต็อก",
+          item: lotName + " (" + items.length + " รายการ)",
+          qty: totalQty,
+          amount: grandTotal,
+          cost: grandTotal,
+          profit: 0,
+          paymentMethod: "เงินโอนกองกลาง",
+          customer: "ซัพพลายเออร์"
+        });
+
+        showToast("นำเข้าสต็อก " + lotName + " (" + totalQty + " ชิ้น) เรียบร้อย!");
+      }
 
       document.getElementById("buy-lot-name").value = "";
       document.getElementById("buy-total-goods-cost").value = "";
@@ -1094,7 +1312,6 @@
 
       saveState(true);
       renderAll();
-      showToast("นำเข้าสต็อก " + lotName + " (" + totalQty + " ชิ้น) เรียบร้อย!");
     }
 
     function updatePartnerBuyPreview() {
@@ -1211,7 +1428,7 @@
 
       if (activeItems.length === 0) {
         document.getElementById("stock-badge-count").textContent = "0 รายการ";
-        grid.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">ไม่มีสินค้าคงเหลือในสต็อก</div>`;
+        grid.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">ไม่มีสินค้าพร้อมขายในสต็อก</div>`;
         return;
       }
 
@@ -1252,7 +1469,7 @@
             <div class="flex items-center gap-2">
               <span class="bg-blue-100 text-[#172554] font-bold px-2 py-0.5 rounded-lg text-[11px]">${l.lot}</span>
               <span class="text-slate-600">เหลือ <strong class="text-emerald-700">${l.rem}</strong>/${l.qtyTotal} ชิ้น</span>
-              ${l.date ? `<span class="text-[10px] text-slate-400 hidden sm:inline">(${l.date})</span>` : ""}
+              ${l.date ? `<span class="text-[10px] text-slate-400 hidden sm:inline">(รับเข้า ${l.date})</span>` : ""}
             </div>
             <div class="text-right text-slate-600">
               <span>ทุน <strong>${formatBaht(l.unitCost)}</strong>/ชิ้น</span>
@@ -1408,11 +1625,12 @@
     function renderTransactions() {
       const list = document.getElementById("transactions-list");
       list.innerHTML = appState.transactions.map(t => {
-        const isOut = t.type === "ซื้อเข้าสต็อก" || t.type === "จ่ายปันผลคืน";
-        const isCredit = t.type === "ขายเครดิต";
-        const badgeColor = isOut ? "bg-rose-100 text-rose-700" : isCredit ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
-        const amtColor = isOut ? "text-rose-600" : isCredit ? "text-amber-600" : "text-emerald-600";
-        const prefix = isOut ? "-" : isCredit ? "" : "+";
+        const isOut = t.type === "ซื้อเข้าสต็อก" || t.type === "สั่งซื้อ (รอรับของ)" || t.type === "จ่ายปันผลคืน";
+        const isCredit = t.type === "ขายเครดิต" || t.type === "สั่งซื้อ (รอรับของ)";
+        const isInfoOnly = t.type === "รับสินค้าเข้าสต็อก";
+        const badgeColor = isInfoOnly ? "bg-sky-100 text-sky-800" : isOut ? "bg-rose-100 text-rose-700" : isCredit ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+        const amtColor = isInfoOnly ? "text-sky-700" : isOut ? "text-rose-600" : isCredit ? "text-amber-600" : "text-emerald-600";
+        const prefix = isInfoOnly ? "" : isOut ? "-" : (t.type === "ขายเครดิต" ? "" : "+");
 
         return `
           <div class="border border-slate-200 hover:border-[#172554] transition rounded-2xl p-3 flex items-center justify-between gap-2 text-xs bg-white">
@@ -1426,7 +1644,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <div class="text-right">
-                <p class="font-cute font-bold text-sm ${amtColor}">${prefix}${formatBaht(t.amount)}</p>
+                <p class="font-cute font-bold text-sm ${amtColor}">${isInfoOnly ? (t.qty + " ชิ้น") : (prefix + formatBaht(t.amount))}</p>
                 ${t.profit > 0 ? `<p class="text-[10px] text-emerald-600 font-semibold">กำไร +${formatBaht(t.profit)}</p>` : ""}
               </div>
               <button type="button" onclick="openEditTxModal('${t.id}')" title="แก้ไขรายการ" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-blue-100 text-[#172554] flex items-center justify-center text-xs font-bold border border-slate-200 cursor-pointer">
@@ -1460,13 +1678,11 @@
       }
       paySelect.value = tx.paymentMethod;
 
-      // Toggle special inputs for Invest More vs normal items
       const qtyWrap = document.getElementById("edit-tx-qty-wrap");
       const invWrap = document.getElementById("edit-tx-invest-wrap");
       if (tx.type === "ลงขันเพิ่มทุน") {
         qtyWrap.classList.add("hidden");
         invWrap.classList.remove("hidden");
-        // Parse fallback if invA/invB not explicitly saved
         let aVal = tx.invA;
         let bVal = tx.invB;
         if (aVal === undefined || bVal === undefined) {
@@ -1515,10 +1731,25 @@
           const dIdx = appState.debtors.findIndex(d => d.id === tx.debtorId);
           if (dIdx !== -1) appState.debtors.splice(dIdx, 1);
         }
+      } else if (tx.type === "สั่งซื้อ (รอรับของ)") {
+        appState.cash += amt;
+        if (tx.pendingOrderId) {
+          appState.pendingOrders = (appState.pendingOrders || []).filter(o => o.id !== tx.pendingOrderId);
+        }
+      } else if (tx.type === "รับสินค้าเข้าสต็อก") {
+        if (Array.isArray(tx.stockIds) && tx.stockIds.length > 0) {
+          appState.stock = appState.stock.filter(s => !tx.stockIds.includes(s.id));
+        }
+        if (tx.receivedFromOrderSnapshot) {
+          appState.pendingOrders.unshift(tx.receivedFromOrderSnapshot);
+        }
       } else if (tx.type === "ซื้อเข้าสต็อก") {
         appState.cash += amt;
         if (Array.isArray(tx.stockIds) && tx.stockIds.length > 0) {
           appState.stock = appState.stock.filter(s => !tx.stockIds.includes(s.id));
+        }
+        if (tx.pendingOrderId) {
+          appState.pendingOrders = (appState.pendingOrders || []).filter(o => o.id !== tx.pendingOrderId);
         }
       } else if (tx.type === "หุ้นส่วนซื้อใช้เอง") {
         appState.cash -= amt;
@@ -1572,10 +1803,8 @@
       const newPayment = document.getElementById("edit-tx-payment").value;
       const newCustomer = document.getElementById("edit-tx-customer").value.trim() || oldTx.customer;
 
-      // 1. Revert old effect
       revertTransactionEffect(oldTx);
 
-      // 2. Apply updated effect
       const updatedTx = {
         ...oldTx,
         date: newDisplayDate,
@@ -1588,7 +1817,6 @@
       };
 
       if (oldTx.type === "ขายเงินสด" || oldTx.type === "ขายเงินโอน" || oldTx.type === "ขายเครดิต") {
-        // Check if payment method switched between cash/transfer and credit
         let unitCost = oldTx.unitCost || (oldTx.qty > 0 ? (oldTx.cost / oldTx.qty) : 0);
         if (oldTx.stockId) {
           const stk = appState.stock.find(s => s.id === oldTx.stockId);
@@ -1623,7 +1851,7 @@
           appState.cash += newAmount;
           appState.profitTotal += newProfit;
         }
-      } else if (oldTx.type === "ซื้อเข้าสต็อก") {
+      } else if (oldTx.type === "ซื้อเข้าสต็อก" || oldTx.type === "สั่งซื้อ (รอรับของ)") {
         appState.cash -= newAmount;
         updatedTx.cost = newAmount;
         if (Array.isArray(oldTx.stockIds) && oldTx.stockIds.length > 0 && newQty > 0) {
