@@ -111,13 +111,43 @@
     </section>
 
     <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left Column -->
-      <div class="lg:col-span-7 space-y-6">
+      <!-- Stock Inventory Grouped by Product Name (with Sub-Lots) -->
+        <div class="pop-card p-5 lg:col-span-7 lg:col-start-6 lg:row-start-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-cute font-bold text-lg text-[#172554]">📦 สต็อกสินค้าคงเหลือ (แยกตามสินค้า)</h2>
+              <p class="text-[11px] text-slate-500">แสดงยอดคงเหลือรวมแต่ละสินค้า พร้อมรายละเอียดแยกย่อยตาม Lot ด้านใน</p>
+            </div>
+            <span id="stock-badge-count" class="text-xs bg-[#172554] text-white px-3 py-1 rounded-full font-bold">1 สินค้า</span>
+          </div>
+          <div id="stock-list-grid" class="grid grid-cols-1 gap-3.5"></div>
+        </div>
 
-        <!-- Action Tabs Card -->
-        <div class="pop-card p-5">
+      <!-- Partner 50:50 Equity Summary -->
+        <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-1">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-cute font-bold text-lg text-[#172554]">🤝 สรุปสิทธิ์หุ้นส่วน (50 : 50)</h2>
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">สมดุล 50:50</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-[#172554] text-white">
+                  <th class="py-2 px-3 text-left rounded-tl-xl">รายการ</th>
+                  <th class="py-2 px-2 text-right">นาย A</th>
+                  <th class="py-2 px-2 text-right rounded-tr-xl">นาย B</th>
+                </tr>
+              </thead>
+              <tbody id="partner-equity-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+      <!-- Action Tabs Card -->
+        <div class="pop-card p-5 lg:col-span-7 lg:col-start-6 lg:row-start-1">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
             <button type="button" id="tab-btn-sell" onclick="switchTab('sell')" class="tab-active py-2.5 px-3 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer">
               🛍️ บันทึกขาย
@@ -331,46 +361,8 @@
           </form>
         </div>
 
-        <!-- Stock Inventory Grouped by Product Name (with Sub-Lots) -->
-        <div class="pop-card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="font-cute font-bold text-lg text-[#172554]">📦 สต็อกสินค้าคงเหลือ (แยกตามสินค้า)</h2>
-              <p class="text-[11px] text-slate-500">แสดงยอดคงเหลือรวมแต่ละสินค้า พร้อมรายละเอียดแยกย่อยตาม Lot ด้านใน</p>
-            </div>
-            <span id="stock-badge-count" class="text-xs bg-[#172554] text-white px-3 py-1 rounded-full font-bold">1 สินค้า</span>
-          </div>
-          <div id="stock-list-grid" class="grid grid-cols-1 gap-3.5"></div>
-        </div>
-
-      </div>
-
-      <!-- Right Column -->
-      <div class="lg:col-span-5 space-y-6">
-
-        <!-- Partner 50:50 Equity Summary -->
-        <div class="pop-card p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-cute font-bold text-lg text-[#172554]">🤝 สรุปสิทธิ์หุ้นส่วน (50 : 50)</h2>
-            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">สมดุล 50:50</span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm border-collapse">
-              <thead>
-                <tr class="bg-[#172554] text-white">
-                  <th class="py-2 px-3 text-left rounded-tl-xl">รายการ</th>
-                  <th class="py-2 px-2 text-right">นาย A</th>
-                  <th class="py-2 px-2 text-right rounded-tr-xl">นาย B</th>
-                </tr>
-              </thead>
-              <tbody id="partner-equity-tbody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Credit Debtors List -->
-        <div id="debtors-section" class="pop-card p-5">
+      <!-- Credit Debtors List -->
+        <div id="debtors-section" class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-2">
           <div class="flex items-center justify-between mb-3">
             <h2 class="font-cute font-bold text-lg text-[#172554]">⏳ รายการลูกหนี้เครดิตค้างชำระ</h2>
             <span id="debtors-count-badge" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">1 รายการ</span>
@@ -378,8 +370,8 @@
           <div id="debtors-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- Recent Transactions with Edit & Delete -->
-        <div class="pop-card p-5">
+      <!-- Recent Transactions with Edit & Delete -->
+        <div class="pop-card p-5 lg:col-span-5 lg:col-start-1 lg:row-start-3">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="font-cute font-bold text-lg text-[#172554]">🧾 ประวัติรายการล่าสุด</h2>
@@ -390,7 +382,6 @@
           <div id="transactions-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
 
-      </div>
     </div>
   </main>
 
