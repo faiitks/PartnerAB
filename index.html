@@ -331,13 +331,16 @@
           </form>
         </div>
 
-        <!-- Stock Inventory Grid -->
+        <!-- Stock Inventory Grouped by Product Name (with Sub-Lots) -->
         <div class="pop-card p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="font-cute font-bold text-lg text-[#172554]">📦 สต็อกสินค้าคงเหลือแยกตาม Lot</h2>
-            <span id="stock-badge-count" class="text-xs bg-[#172554] text-white px-3 py-1 rounded-full font-bold">1 รายการ</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-cute font-bold text-lg text-[#172554]">📦 สต็อกสินค้าคงเหลือ (แยกตามสินค้า)</h2>
+              <p class="text-[11px] text-slate-500">แสดงยอดคงเหลือรวมแต่ละสินค้า พร้อมรายละเอียดแยกย่อยตาม Lot ด้านใน</p>
+            </div>
+            <span id="stock-badge-count" class="text-xs bg-[#172554] text-white px-3 py-1 rounded-full font-bold">1 สินค้า</span>
           </div>
-          <div id="stock-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="stock-list-grid" class="grid grid-cols-1 gap-3.5"></div>
         </div>
 
       </div>
@@ -753,9 +756,16 @@
       
       const availableStock = appState.stock.filter(s => (s.qtyTotal - s.qtySold) > 0);
       
-      let optionsHtml = availableStock.map(s => {
+      // Sort alphabetically by product name, then by lot
+      const sortedAvailable = [...availableStock].sort((a, b) => {
+        const nameCmp = (a.name || "").localeCompare(b.name || "", "th");
+        if (nameCmp !== 0) return nameCmp;
+        return (a.lot || "").localeCompare(b.lot || "", "th");
+      });
+
+      let optionsHtml = sortedAvailable.map(s => {
         const rem = s.qtyTotal - s.qtySold;
-        return `<option value="${s.id}">[${s.lot}] ${s.name} (เหลือ ${rem} ชิ้น | ทุน ${formatBaht(s.unitCost)}/ชิ้น)</option>`;
+        return `<option value="${s.id}">${s.name} — [${s.lot}] (เหลือ ${rem} ชิ้น | ทุน ${formatBaht(s.unitCost)}/ชิ้น)</option>`;
       }).join("");
 
       sellSel.innerHTML = optionsHtml + `<option value="CUSTOM">+ ระบุชื่อสินค้าเอง (ไม่ตัดสต็อก)</option>`;
@@ -1097,32 +1107,80 @@
       showToast("เพิ่มทุนเข้ากองกลาง " + formatBaht(total) + " เรียบร้อย!");
     }
 
+    // Group stock items by product name as primary, with Lots nested inside
     function renderStockCards() {
       const grid = document.getElementById("stock-list-grid");
       const activeItems = appState.stock.filter(s => (s.qtyTotal - s.qtySold) > 0);
-      document.getElementById("stock-badge-count").textContent = activeItems.length + " รายการ";
 
       if (activeItems.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 text-center py-6 text-slate-400 text-sm">ไม่มีสินค้าคงเหลือในสต็อก</div>`;
+        document.getElementById("stock-badge-count").textContent = "0 รายการ";
+        grid.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">ไม่มีสินค้าคงเหลือในสต็อก</div>`;
         return;
       }
 
-      grid.innerHTML = activeItems.map(s => {
+      // Group by normalized product name
+      const groupedMap = {};
+      activeItems.forEach(s => {
+        const key = (s.name || "ไม่ระบุชื่อ").trim();
+        if (!groupedMap[key]) {
+          groupedMap[key] = {
+            name: key,
+            totalRem: 0,
+            totalBuy: 0,
+            totalVal: 0,
+            lots: []
+          };
+        }
         const rem = s.qtyTotal - s.qtySold;
         const val = rem * s.unitCost;
-        return `
-          <div class="border-2 border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[11px] font-bold bg-[#172554] text-white px-2.5 py-0.5 rounded-full">${s.lot}</span>
-                <span class="text-xs font-bold text-emerald-700">เหลือ ${rem} / ${s.qtyTotal} ชิ้น</span>
-              </div>
-              <p class="font-bold text-sm text-slate-800 mt-1">${s.name}</p>
-              ${s.date ? `<p class="text-[10px] text-slate-400 mt-0.5">รับเข้า: ${s.date}</p>` : ""}
+        groupedMap[key].totalRem += rem;
+        groupedMap[key].totalBuy += s.qtyTotal;
+        groupedMap[key].totalVal += val;
+        groupedMap[key].lots.push({
+          id: s.id,
+          lot: s.lot || "-",
+          rem,
+          qtyTotal: s.qtyTotal,
+          unitCost: s.unitCost,
+          val,
+          date: s.date || ""
+        });
+      });
+
+      const productGroups = Object.values(groupedMap);
+      document.getElementById("stock-badge-count").textContent = productGroups.length + " สินค้า (" + activeItems.length + " Lot)";
+
+      grid.innerHTML = productGroups.map(group => {
+        const subLotsHtml = group.lots.map(l => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-100 text-[#172554] font-bold px-2 py-0.5 rounded-lg text-[11px]">${l.lot}</span>
+              <span class="text-slate-600">เหลือ <strong class="text-emerald-700">${l.rem}</strong>/${l.qtyTotal} ชิ้น</span>
+              ${l.date ? `<span class="text-[10px] text-slate-400 hidden sm:inline">(${l.date})</span>` : ""}
             </div>
-            <div class="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
-              <span>ทุน: <strong>${formatBaht(s.unitCost)}</strong>/ชิ้น</span>
-              <span>มูลค่า: <strong class="text-[#172554]">${formatBaht(val)}</strong></span>
+            <div class="text-right text-slate-600">
+              <span>ทุน <strong>${formatBaht(l.unitCost)}</strong>/ชิ้น</span>
+              <span class="mx-1 text-slate-300">|</span>
+              <span>มูลค่า <strong class="text-[#172554]">${formatBaht(l.val)}</strong></span>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="border-2 border-slate-200 hover:border-[#172554] transition rounded-2xl p-4 bg-slate-50/80 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-[#172554]">${group.name}</h3>
+                <p class="text-[11px] text-slate-500">มีสต็อกกระจายอยู่ ${group.lots.length} Lot • มูลค่าทุนรวม <strong class="text-[#172554]">${formatBaht(group.totalVal)}</strong></p>
+              </div>
+              <span class="bg-[#172554] text-white text-xs font-bold px-3 py-1 rounded-full shrink-0">
+                คงเหลือรวม ${group.totalRem} ชิ้น
+              </span>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <p class="text-[11px] font-semibold text-slate-500">รายละเอียดแยกตาม Lot:</p>
+              ${subLotsHtml}
             </div>
           </div>
         `;
@@ -1375,7 +1433,7 @@
         t.id, t.date, t.lot, t.type, '"' + t.item + '"', t.qty, t.amount, t.cost, t.profit, t.paymentMethod, '"' + t.customer + '"'
       ]);
       const csvLines = [headers.join(",")].concat(rows.map(r => r.join(",")));
-      const csvContent = "﻿" + csvLines.join("\n");
+      const csvContent = "\uFEFF" + csvLines.join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
