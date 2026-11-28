@@ -378,18 +378,101 @@
           <div id="debtors-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- Recent Transactions -->
+        <!-- Recent Transactions with Edit & Delete -->
         <div class="pop-card p-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="font-cute font-bold text-lg text-[#172554]">🧾 ประวัติรายการล่าสุด</h2>
+            <div>
+              <h2 class="font-cute font-bold text-lg text-[#172554]">🧾 ประวัติรายการล่าสุด</h2>
+              <p class="text-[10px] text-slate-400">กดปุ่ม ✏️ เพื่อแก้ไขหรือลบรายการที่บันทึกผิดได้</p>
+            </div>
             <button type="button" onclick="openResetModal()" class="text-[11px] text-rose-500 hover:underline font-medium cursor-pointer">รีเซ็ตข้อมูลเริ่มต้น</button>
           </div>
-          <div id="transactions-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          <div id="transactions-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
 
       </div>
     </div>
   </main>
+
+  <!-- Edit Transaction Modal -->
+  <div id="edit-tx-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="pop-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-bold text-lg text-[#172554]">✏️ แก้ไขรายการที่บันทึกไปแล้ว</h3>
+        <button type="button" onclick="closeEditTxModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <span class="text-slate-600">ประเภทรายการ:</span>
+        <strong id="edit-tx-type-badge" class="text-[#172554] bg-white px-2.5 py-0.5 rounded-full border border-blue-200">-</strong>
+      </div>
+
+      <form id="form-edit-tx" onsubmit="confirmEditTransaction(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่ทำรายการ</label>
+          <input type="date" id="edit-tx-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรายการ / สินค้า</label>
+          <input type="text" id="edit-tx-item" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-medium" />
+        </div>
+
+        <div id="edit-tx-qty-wrap" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน (ชิ้น)</label>
+            <input type="number" id="edit-tx-qty" min="0" step="1" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ยอดเงินรวม (บาท)</label>
+            <input type="number" id="edit-tx-amount" min="0" step="any" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
+          </div>
+        </div>
+
+        <!-- Extra fields for Invest More -->
+        <div id="edit-tx-invest-wrap" class="grid grid-cols-2 gap-3 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน A ลงเพิ่ม (บาท)</label>
+            <input type="number" id="edit-tx-inv-a" min="0" step="any" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หุ้นส่วน B ลงเพิ่ม (บาท)</label>
+            <input type="number" id="edit-tx-inv-b" min="0" step="any" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+        </div>
+
+        <div id="edit-tx-meta-wrap" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางชำระเงิน</label>
+            <select id="edit-tx-payment" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium">
+              <option value="เงินโอน">📲 เงินโอน</option>
+              <option value="เงินสด">💵 เงินสด</option>
+              <option value="เครดิต">⏳ เครดิต</option>
+              <option value="เงินโอนกองกลาง">🏦 เงินโอนกองกลาง</option>
+              <option value="โอนคืน A & B">💸 โอนคืน A &amp; B</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อลูกค้า / ผู้เกี่ยวข้อง</label>
+            <input type="text" id="edit-tx-customer" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none" />
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 bg-slate-100 rounded-xl p-2.5">
+          💡 ระบบจะปรับปรุงยอดเงินสดกองกลาง สต็อกสินค้า กำไร และสิทธิ์หุ้นส่วน A/B ให้ตรงกับข้อมูลที่แก้ไขใหม่อัตโนมัติ
+        </p>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="deleteCurrentTransaction()" class="px-4 py-2.5 rounded-2xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">
+            🗑️ ลบรายการนี้
+          </button>
+          <button type="submit" class="pop-btn flex-1 bg-[#172554] hover:bg-blue-900 text-white font-bold py-2.5 rounded-2xl text-sm cursor-pointer">
+            💾 บันทึกการแก้ไข
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Settle Debtor Date Modal -->
   <div id="settle-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -504,7 +587,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "partner_ab_accounting_v5";
+    const STORAGE_KEY = "partner_ab_accounting_v6";
     const API_URL_STORAGE_KEY = "partner_ab_apps_script_url";
     const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwl9tGx_JobR0JugykEyQ0EBX7pRhJJi5oQXT3ZSz8u98DTf7ezeG-kN9yzzf6lsT7sog/exec";
 
@@ -541,11 +624,14 @@
         {
           id: "TX-009",
           date: "เริ่มต้นระบบ",
+          rawDate: "",
           lot: "Lot 03",
           type: "ลงขันเพิ่มทุน",
           item: "เพิ่มทุนรอบ 3 (A: 1,250 / B: 870)",
           qty: 0,
           amount: 2120,
+          invA: 1250,
+          invB: 870,
           cost: 0,
           profit: 0,
           paymentMethod: "เงินโอน",
@@ -554,9 +640,11 @@
         {
           id: "TX-008",
           date: "รอบที่ 2",
+          rawDate: "",
           lot: "Lot 02",
           type: "ขายเครดิต",
           item: "สินค้า Lot 02 (เครดิต)",
+          debtorId: "DBT-001",
           qty: 4,
           amount: 1600,
           cost: 1250,
@@ -567,6 +655,7 @@
         {
           id: "TX-007",
           date: "รอบที่ 2",
+          rawDate: "",
           lot: "Lot 02",
           type: "ขายเงินสด",
           item: "ขายสินค้า Lot 02",
@@ -580,6 +669,7 @@
         {
           id: "TX-003",
           date: "รอบที่ 1",
+          rawDate: "",
           lot: "Lot 01",
           type: "ขายเงินสด",
           item: "ขายสินค้า Lot 01",
@@ -595,6 +685,7 @@
 
     let appState = loadState();
     let pendingSettleDebtorId = null;
+    let editingTxId = null;
 
     function getTodayISO() {
       const now = new Date();
@@ -624,7 +715,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("partner_ab_accounting_v5");
         if (raw) return JSON.parse(raw);
       } catch (e) {
         console.error(e);
@@ -756,7 +847,6 @@
       
       const availableStock = appState.stock.filter(s => (s.qtyTotal - s.qtySold) > 0);
       
-      // Sort alphabetically by product name, then by lot
       const sortedAvailable = [...availableStock].sort((a, b) => {
         const nameCmp = (a.name || "").localeCompare(b.name || "", "th");
         if (nameCmp !== 0) return nameCmp;
@@ -818,6 +908,7 @@
       let itemName = "";
       let lotName = "-";
       let totalCost = 0;
+      let unitCost = 0;
 
       if (stockId === "CUSTOM") {
         itemName = document.getElementById("sell-custom-name").value.trim() || "สินค้าทั่วไป";
@@ -832,12 +923,14 @@
         stockItem.qtySold += qty;
         itemName = stockItem.name;
         lotName = stockItem.lot;
-        totalCost = stockItem.unitCost * qty;
+        unitCost = stockItem.unitCost;
+        totalCost = unitCost * qty;
       }
 
       if (paymentMethod === "เครดิต") {
+        const debtorId = "DBT-" + Date.now();
         appState.debtors.unshift({
-          id: "DBT-" + Date.now(),
+          id: debtorId,
           customer,
           item: itemName + " (" + qty + " ชิ้น)",
           amount: totalPrice,
@@ -851,6 +944,9 @@
           date: displayDate,
           rawDate,
           lot: lotName,
+          stockId: stockId !== "CUSTOM" ? stockId : null,
+          debtorId,
+          unitCost,
           type: "ขายเครดิต",
           item: itemName,
           qty,
@@ -871,6 +967,8 @@
           date: displayDate,
           rawDate,
           lot: lotName,
+          stockId: stockId !== "CUSTOM" ? stockId : null,
+          unitCost,
           type: "ขาย" + paymentMethod,
           item: itemName,
           qty,
@@ -964,10 +1062,13 @@
 
       const unitCost = grandTotal / totalQty;
       appState.cash -= grandTotal;
+      const createdStockIds = [];
 
       items.forEach((it, idx) => {
+        const stkId = "STK-" + Date.now() + "-" + idx;
+        createdStockIds.push(stkId);
         appState.stock.unshift({
-          id: "STK-" + Date.now() + "-" + idx,
+          id: stkId,
           lot: lotName,
           name: it.name,
           qtyTotal: it.qty,
@@ -983,6 +1084,7 @@
         date: displayDate,
         rawDate,
         lot: lotName,
+        stockIds: createdStockIds,
         type: "ซื้อเข้าสต็อก",
         item: lotName + " (" + items.length + " รายการ)",
         qty: totalQty,
@@ -1055,6 +1157,8 @@
         date: displayDate,
         rawDate,
         lot: stockItem.lot,
+        stockId: stockItem.id,
+        unitCost: stockItem.unitCost,
         type: "หุ้นส่วนซื้อใช้เอง",
         item: stockItem.name + " (" + buyer + " จ่ายสด)",
         qty,
@@ -1093,6 +1197,8 @@
         item: note + " (A: " + invA + " / B: " + invB + ")",
         qty: 0,
         amount: total,
+        invA,
+        invB,
         cost: 0,
         profit: 0,
         paymentMethod: "เงินโอน",
@@ -1118,7 +1224,6 @@
         return;
       }
 
-      // Group by normalized product name
       const groupedMap = {};
       activeItems.forEach(s => {
         const key = (s.name || "ไม่ระบุชื่อ").trim();
@@ -1275,7 +1380,7 @@
       if (!pendingSettleDebtorId) return;
       const idx = appState.debtors.findIndex(d => d.id === pendingSettleDebtorId);
       if (idx === -1) return;
-      const d = appState.debtors[idx];
+      const d = JSON.parse(JSON.stringify(appState.debtors[idx]));
 
       const rawDate = document.getElementById("settle-date").value || getTodayISO();
       const displayDate = formatDisplayDate(rawDate);
@@ -1291,6 +1396,7 @@
         date: displayDate,
         rawDate,
         lot: "-",
+        debtorSnapshot: d,
         type: "รับชำระหนี้",
         item: "รับชำระหนี้เครดิต: " + d.item,
         qty: 0,
@@ -1307,6 +1413,7 @@
       showToast("รับชำระหนี้จาก " + d.customer + " (" + formatBaht(d.amount) + ") เข้ากองกลางแล้ว!");
     }
 
+    // Render Transactions with Edit Button
     function renderTransactions() {
       const list = document.getElementById("transactions-list");
       list.innerHTML = appState.transactions.map(t => {
@@ -1317,24 +1424,293 @@
         const prefix = isOut ? "-" : isCredit ? "" : "+";
 
         return `
-          <div class="border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-1.5">
+          <div class="border border-slate-200 hover:border-[#172554] transition rounded-2xl p-3 flex items-center justify-between gap-2 text-xs bg-white">
+            <div class="space-y-0.5 flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeColor}">${t.type}</span>
                 <span class="text-slate-500 font-semibold text-[11px]">📅 ${t.date}</span>
               </div>
-              <p class="font-semibold text-slate-800">${t.item}</p>
-              <p class="text-[11px] text-slate-500">ลูกค้า/ผู้เกี่ยวข้อง: ${t.customer} • ${t.paymentMethod}</p>
+              <p class="font-semibold text-slate-800 truncate">${t.item}</p>
+              <p class="text-[11px] text-slate-500 truncate">ลูกค้า/ผู้เกี่ยวข้อง: ${t.customer} • ${t.paymentMethod}</p>
             </div>
-            <div class="text-right shrink-0">
-              <p class="font-cute font-bold text-sm ${amtColor}">${prefix}${formatBaht(t.amount)}</p>
-              ${t.profit > 0 ? `<p class="text-[10px] text-emerald-600 font-semibold">กำไร +${formatBaht(t.profit)}</p>` : ""}
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <p class="font-cute font-bold text-sm ${amtColor}">${prefix}${formatBaht(t.amount)}</p>
+                ${t.profit > 0 ? `<p class="text-[10px] text-emerald-600 font-semibold">กำไร +${formatBaht(t.profit)}</p>` : ""}
+              </div>
+              <button type="button" onclick="openEditTxModal('${t.id}')" title="แก้ไขรายการ" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-blue-100 text-[#172554] flex items-center justify-center text-xs font-bold border border-slate-200 cursor-pointer">
+                ✏️
+              </button>
             </div>
           </div>
         `;
       }).join("");
     }
 
+    // --- EDIT & DELETE TRANSACTION LOGIC ---
+    function openEditTxModal(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      editingTxId = txId;
+
+      document.getElementById("edit-tx-type-badge").textContent = tx.type;
+      document.getElementById("edit-tx-date").value = tx.rawDate || getTodayISO();
+      document.getElementById("edit-tx-item").value = tx.item || "";
+      document.getElementById("edit-tx-qty").value = tx.qty || 0;
+      document.getElementById("edit-tx-amount").value = tx.amount || 0;
+      document.getElementById("edit-tx-customer").value = tx.customer || "";
+
+      const paySelect = document.getElementById("edit-tx-payment");
+      if (![...paySelect.options].some(o => o.value === tx.paymentMethod)) {
+        const opt = document.createElement("option");
+        opt.value = tx.paymentMethod;
+        opt.textContent = tx.paymentMethod;
+        paySelect.appendChild(opt);
+      }
+      paySelect.value = tx.paymentMethod;
+
+      // Toggle special inputs for Invest More vs normal items
+      const qtyWrap = document.getElementById("edit-tx-qty-wrap");
+      const invWrap = document.getElementById("edit-tx-invest-wrap");
+      if (tx.type === "ลงขันเพิ่มทุน") {
+        qtyWrap.classList.add("hidden");
+        invWrap.classList.remove("hidden");
+        // Parse fallback if invA/invB not explicitly saved
+        let aVal = tx.invA;
+        let bVal = tx.invB;
+        if (aVal === undefined || bVal === undefined) {
+          const match = (tx.item || "").match(/A:\s*([\d,.]+).*B:\s*([\d,.]+)/);
+          if (match) {
+            aVal = Number(match[1].replace(/,/g, ""));
+            bVal = Number(match[2].replace(/,/g, ""));
+          } else {
+            aVal = (tx.amount || 0) / 2;
+            bVal = (tx.amount || 0) / 2;
+          }
+        }
+        document.getElementById("edit-tx-inv-a").value = aVal;
+        document.getElementById("edit-tx-inv-b").value = bVal;
+      } else {
+        qtyWrap.classList.remove("hidden");
+        invWrap.classList.add("hidden");
+      }
+
+      document.getElementById("edit-tx-modal").classList.remove("hidden");
+    }
+
+    function closeEditTxModal() {
+      editingTxId = null;
+      document.getElementById("edit-tx-modal").classList.add("hidden");
+    }
+
+    function revertTransactionEffect(tx) {
+      const amt = Number(tx.amount || 0);
+      const qty = Number(tx.qty || 0);
+      const profit = Number(tx.profit || 0);
+
+      if (tx.type === "ขายเงินสด" || tx.type === "ขายเงินโอน") {
+        appState.cash -= amt;
+        appState.profitTotal -= profit;
+        if (tx.stockId) {
+          const stk = appState.stock.find(s => s.id === tx.stockId);
+          if (stk) stk.qtySold = Math.max(0, stk.qtySold - qty);
+        }
+      } else if (tx.type === "ขายเครดิต") {
+        if (tx.stockId) {
+          const stk = appState.stock.find(s => s.id === tx.stockId);
+          if (stk) stk.qtySold = Math.max(0, stk.qtySold - qty);
+        }
+        if (tx.debtorId) {
+          const dIdx = appState.debtors.findIndex(d => d.id === tx.debtorId);
+          if (dIdx !== -1) appState.debtors.splice(dIdx, 1);
+        }
+      } else if (tx.type === "ซื้อเข้าสต็อก") {
+        appState.cash += amt;
+        if (Array.isArray(tx.stockIds) && tx.stockIds.length > 0) {
+          appState.stock = appState.stock.filter(s => !tx.stockIds.includes(s.id));
+        }
+      } else if (tx.type === "หุ้นส่วนซื้อใช้เอง") {
+        appState.cash -= amt;
+        appState.profitTotal -= profit;
+        if (tx.stockId) {
+          const stk = appState.stock.find(s => s.id === tx.stockId);
+          if (stk) stk.qtySold = Math.max(0, stk.qtySold - qty);
+        }
+      } else if (tx.type === "ลงขันเพิ่มทุน") {
+        let aVal = tx.invA;
+        let bVal = tx.invB;
+        if (aVal === undefined || bVal === undefined) {
+          const match = (tx.item || "").match(/A:\s*([\d,.]+).*B:\s*([\d,.]+)/);
+          if (match) {
+            aVal = Number(match[1].replace(/,/g, ""));
+            bVal = Number(match[2].replace(/,/g, ""));
+          } else {
+            aVal = amt / 2;
+            bVal = amt / 2;
+          }
+        }
+        appState.investA -= Number(aVal || 0);
+        appState.investB -= Number(bVal || 0);
+        appState.cash -= amt;
+      } else if (tx.type === "รับชำระหนี้") {
+        appState.cash -= amt;
+        appState.profitTotal -= profit;
+        if (tx.debtorSnapshot) {
+          appState.debtors.unshift(tx.debtorSnapshot);
+        }
+      } else if (tx.type === "จ่ายปันผลคืน") {
+        const each = amt / 2;
+        appState.cash += amt;
+        appState.dividendPaidA = Math.max(0, appState.dividendPaidA - each);
+        appState.dividendPaidB = Math.max(0, appState.dividendPaidB - each);
+      }
+    }
+
+    function confirmEditTransaction(e) {
+      e.preventDefault();
+      if (!editingTxId) return;
+      const idx = appState.transactions.findIndex(t => t.id === editingTxId);
+      if (idx === -1) return;
+
+      const oldTx = appState.transactions[idx];
+      const newRawDate = document.getElementById("edit-tx-date").value || oldTx.rawDate || getTodayISO();
+      const newDisplayDate = formatDisplayDate(newRawDate);
+      const newItem = document.getElementById("edit-tx-item").value.trim() || oldTx.item;
+      const newQty = Number(document.getElementById("edit-tx-qty").value || 0);
+      let newAmount = Number(document.getElementById("edit-tx-amount").value || 0);
+      const newPayment = document.getElementById("edit-tx-payment").value;
+      const newCustomer = document.getElementById("edit-tx-customer").value.trim() || oldTx.customer;
+
+      // 1. Revert old effect
+      revertTransactionEffect(oldTx);
+
+      // 2. Apply updated effect
+      const updatedTx = {
+        ...oldTx,
+        date: newDisplayDate,
+        rawDate: newRawDate,
+        item: newItem,
+        qty: newQty,
+        amount: newAmount,
+        paymentMethod: newPayment,
+        customer: newCustomer
+      };
+
+      if (oldTx.type === "ขายเงินสด" || oldTx.type === "ขายเงินโอน" || oldTx.type === "ขายเครดิต") {
+        // Check if payment method switched between cash/transfer and credit
+        let unitCost = oldTx.unitCost || (oldTx.qty > 0 ? (oldTx.cost / oldTx.qty) : 0);
+        if (oldTx.stockId) {
+          const stk = appState.stock.find(s => s.id === oldTx.stockId);
+          if (stk) {
+            stk.qtySold += newQty;
+            unitCost = stk.unitCost;
+          }
+        }
+        const newCost = unitCost * newQty;
+        updatedTx.cost = newCost;
+        updatedTx.unitCost = unitCost;
+
+        if (newPayment === "เครดิต") {
+          updatedTx.type = "ขายเครดิต";
+          updatedTx.profit = 0;
+          const dId = oldTx.debtorId || ("DBT-" + Date.now());
+          updatedTx.debtorId = dId;
+          appState.debtors.unshift({
+            id: dId,
+            customer: newCustomer,
+            item: newItem + " (" + newQty + " ชิ้น)",
+            amount: newAmount,
+            cost: newCost,
+            date: newDisplayDate,
+            rawDate: newRawDate
+          });
+        } else {
+          updatedTx.type = "ขาย" + newPayment;
+          updatedTx.debtorId = null;
+          const newProfit = newAmount - newCost;
+          updatedTx.profit = newProfit;
+          appState.cash += newAmount;
+          appState.profitTotal += newProfit;
+        }
+      } else if (oldTx.type === "ซื้อเข้าสต็อก") {
+        appState.cash -= newAmount;
+        updatedTx.cost = newAmount;
+        if (Array.isArray(oldTx.stockIds) && oldTx.stockIds.length > 0 && newQty > 0) {
+          const newUnitCost = Number((newAmount / newQty).toFixed(2));
+          oldTx.stockIds.forEach(sId => {
+            const stk = appState.stock.find(s => s.id === sId);
+            if (stk) {
+              stk.unitCost = newUnitCost;
+              stk.date = newDisplayDate;
+              stk.rawDate = newRawDate;
+              if (oldTx.stockIds.length === 1) {
+                stk.qtyTotal = newQty;
+              }
+            }
+          });
+        }
+      } else if (oldTx.type === "หุ้นส่วนซื้อใช้เอง") {
+        let unitCost = oldTx.unitCost || (oldTx.qty > 0 ? (oldTx.cost / oldTx.qty) : 0);
+        if (oldTx.stockId) {
+          const stk = appState.stock.find(s => s.id === oldTx.stockId);
+          if (stk) {
+            stk.qtySold += newQty;
+            unitCost = stk.unitCost;
+          }
+        }
+        const newCost = unitCost * newQty;
+        const newProfit = newAmount - newCost;
+        updatedTx.cost = newCost;
+        updatedTx.profit = newProfit;
+        appState.cash += newAmount;
+        appState.profitTotal += newProfit;
+      } else if (oldTx.type === "ลงขันเพิ่มทุน") {
+        const invA = Number(document.getElementById("edit-tx-inv-a").value || 0);
+        const invB = Number(document.getElementById("edit-tx-inv-b").value || 0);
+        newAmount = invA + invB;
+        updatedTx.invA = invA;
+        updatedTx.invB = invB;
+        updatedTx.amount = newAmount;
+        appState.investA += invA;
+        appState.investB += invB;
+        appState.cash += newAmount;
+      } else if (oldTx.type === "รับชำระหนี้") {
+        const newProfit = newAmount - Number(oldTx.cost || 0);
+        updatedTx.profit = newProfit;
+        appState.cash += newAmount;
+        appState.profitTotal += newProfit;
+      } else if (oldTx.type === "จ่ายปันผลคืน") {
+        const each = newAmount / 2;
+        appState.cash -= newAmount;
+        appState.dividendPaidA += each;
+        appState.dividendPaidB += each;
+      }
+
+      appState.transactions[idx] = updatedTx;
+      closeEditTxModal();
+      saveState(true);
+      renderAll();
+      showToast("แก้ไขรายการและอัปเดตยอดบัญชีทั้งหมดเรียบร้อย!");
+    }
+
+    function deleteCurrentTransaction() {
+      if (!editingTxId) return;
+      const idx = appState.transactions.findIndex(t => t.id === editingTxId);
+      if (idx === -1) return;
+
+      if (!confirm("ต้องการลบรายการนี้ใช่หรือไม่? (ระบบจะคืนยอดเงินและสต็อกกลับให้อัตโนมัติ)")) return;
+
+      const tx = appState.transactions[idx];
+      revertTransactionEffect(tx);
+      appState.transactions.splice(idx, 1);
+
+      closeEditTxModal();
+      saveState(true);
+      renderAll();
+      showToast("ลบรายการและคืนยอดบัญชีเรียบร้อยแล้ว!");
+    }
+
+    // Settings Modal
     function openSettingsModal() {
       document.getElementById("api-url-input").value = getApiUrl();
       document.getElementById("settings-modal").classList.remove("hidden");
@@ -1356,6 +1732,7 @@
       showToast("รีเซ็ตเป็น URL เริ่มต้นแล้ว");
     }
 
+    // Dividend Modal
     function openDividendModal() {
       document.getElementById("div-modal-cash").textContent = formatBaht(appState.cash);
       const netProfitUnpaid = Math.max(0, appState.profitTotal - (appState.dividendPaidA + appState.dividendPaidB));
@@ -1413,6 +1790,7 @@
       showToast("จ่ายปันผลคืนคนละ " + formatBaht(each) + " เรียบร้อย!");
     }
 
+    // Reset Modal
     function openResetModal() {
       document.getElementById("reset-modal").classList.remove("hidden");
     }
@@ -1427,13 +1805,14 @@
       showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อย!");
     }
 
+    // Export CSV
     function exportCSV() {
       const headers = ["ID", "วันที่", "Lot", "ประเภท", "รายการ", "จำนวน", "ยอดเงินรวม", "ต้นทุน", "กำไร", "ช่องทางชำระ", "ลูกค้า"];
       const rows = appState.transactions.map(t => [
         t.id, t.date, t.lot, t.type, '"' + t.item + '"', t.qty, t.amount, t.cost, t.profit, t.paymentMethod, '"' + t.customer + '"'
       ]);
       const csvLines = [headers.join(",")].concat(rows.map(r => r.join(",")));
-      const csvContent = "\uFEFF" + csvLines.join("\n");
+      const csvContent = "﻿" + csvLines.join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
