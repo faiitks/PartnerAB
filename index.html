@@ -417,6 +417,103 @@
     </div>
   </main>
 
+  <!-- Edit Pending Order Modal -->
+  <div id="edit-pending-order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="pop-card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-bold text-lg text-[#172554]">✏️ แก้ไขรายการสินค้าที่สั่งซื้อ (รอรับของ)</h3>
+        <button type="button" onclick="closeEditPendingOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="confirmEditPendingOrder(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่สั่งซื้อ</label>
+            <input type="date" id="edit-pend-date" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none bg-white font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ / รหัส Lot</label>
+            <input type="text" id="edit-pend-lot" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าสินค้ารวมทั้ง Lot (บาท)</label>
+            <input type="number" id="edit-pend-goods-cost" min="0" step="any" oninput="updateEditPendingPreview()" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าส่ง + แพ็กทั้ง Lot (บาท)</label>
+            <input type="number" id="edit-pend-ship-cost" min="0" step="any" oninput="updateEditPendingPreview()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-600">รายการสินค้าจริงที่ร้านส่งมา / แก้ไขใหม่</label>
+            <button type="button" onclick="addEditPendingRow()" class="text-xs bg-blue-100 hover:bg-blue-200 text-[#172554] font-bold px-3 py-1 rounded-xl cursor-pointer">
+              + เพิ่มรายการ
+            </button>
+          </div>
+          <div id="edit-pend-items-container" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span>จำนวนรวม: <strong id="edit-pend-total-qty">0 ชิ้น</strong></span>
+          <span>ยอดจ่ายรวม: <strong id="edit-pend-grand-total" class="text-[#172554]">฿0</strong></span>
+          <span>ทุนเฉลี่ยใหม่/ชิ้น: <strong id="edit-pend-unit-cost" class="text-emerald-700">฿0.00</strong></span>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="deletePendingOrder()" class="px-4 py-2.5 rounded-2xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">
+            🗑️ ยกเลิกบิลสั่งซื้อนี้
+          </button>
+          <button type="submit" class="pop-btn flex-1 bg-[#172554] hover:bg-blue-900 text-white font-bold py-2.5 rounded-2xl text-sm cursor-pointer">
+            💾 บันทึกการแก้ไขรายการ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Existing Stock Item Modal -->
+  <div id="edit-stock-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="pop-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cute font-bold text-lg text-[#172554]">✏️ แก้ไขข้อมูลสินค้าในสต็อก</h3>
+        <button type="button" onclick="closeEditStockModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-[11px] text-slate-500">ใช้แก้ไขกรณีรับของเข้าสต็อกแล้วพบว่าร้านส่งผิดรุ่น/ผิดสี หรือจำนวนไม่ตรง</p>
+
+      <form onsubmit="confirmEditStockItem(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อสินค้า / สี / แบบ</label>
+          <input type="text" id="edit-stk-name" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">รหัส Lot</label>
+            <input type="text" id="edit-stk-lot" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนซื้อเข้าทั้งหมด (ชิ้น)</label>
+            <input type="number" id="edit-stk-qty-total" min="1" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ต้นทุนเฉลี่ยต่อชิ้น (บาท)</label>
+          <input type="number" id="edit-stk-unit-cost" min="0" step="any" required class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#172554] px-3.5 py-2 text-sm outline-none font-bold text-[#172554]" />
+        </div>
+
+        <button type="submit" class="pop-btn w-full bg-[#172554] hover:bg-blue-900 text-white font-bold py-2.5 rounded-2xl text-sm cursor-pointer">
+          💾 บันทึกการแก้ไขสต็อก
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Receive Pending Order Modal -->
   <div id="receive-order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="pop-card max-w-sm w-full p-6 space-y-4">
@@ -922,12 +1019,209 @@
               <p class="font-bold text-xs sm:text-sm text-slate-800">${itemsSummary}</p>
               <p class="text-[11px] text-slate-500">รวม ${ord.totalQty} ชิ้น • ทุนเฉลี่ย <strong>${formatBaht(ord.unitCost)}</strong>/ชิ้น</p>
             </div>
-            <button type="button" onclick="openReceiveOrderModal('${ord.id}')" class="pop-btn bg-emerald-400 hover:bg-emerald-300 text-[#172554] text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 cursor-pointer">
-              📦 กดรับสินค้าเข้าสต็อก
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openEditPendingOrderModal('${ord.id}')" title="แก้ไขรายการสินค้าที่สั่ง" class="pop-btn bg-white hover:bg-blue-50 text-[#172554] text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer">
+                ✏️ แก้ไขรายการ
+              </button>
+              <button type="button" onclick="openReceiveOrderModal('${ord.id}')" class="pop-btn bg-emerald-400 hover:bg-emerald-300 text-[#172554] text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
+                📦 กดรับของเข้าสต็อก
+              </button>
+            </div>
           </div>
         `;
       }).join("");
+    }
+
+    let editingPendingOrderId = null;
+    let editingStockId = null;
+
+    function createEditPendingRowHTML(name = "", qty = 1) {
+      return `
+        <div class="edit-pend-row flex items-center gap-2">
+          <input type="text" placeholder="ชื่อสินค้า / สี / แบบ" value="${name}" required class="edit-pend-name flex-1 rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm outline-none focus:border-[#172554]" />
+          <input type="number" min="1" value="${qty}" oninput="updateEditPendingPreview()" required class="edit-pend-qty w-20 rounded-xl border-2 border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-center font-bold outline-none focus:border-[#172554]" />
+          <button type="button" onclick="removeEditPendingRow(this)" class="text-rose-500 hover:bg-rose-50 px-2 py-1.5 rounded-xl text-sm font-bold cursor-pointer">&times;</button>
+        </div>
+      `;
+    }
+
+    function openEditPendingOrderModal(orderId) {
+      const ord = (appState.pendingOrders || []).find(o => o.id === orderId);
+      if (!ord) return;
+      editingPendingOrderId = orderId;
+
+      document.getElementById("edit-pend-date").value = ord.rawDate || getTodayISO();
+      document.getElementById("edit-pend-lot").value = ord.lot || "";
+      document.getElementById("edit-pend-goods-cost").value = ord.goodsCost !== undefined ? ord.goodsCost : (ord.grandTotal || 0);
+      document.getElementById("edit-pend-ship-cost").value = ord.shipCost !== undefined ? ord.shipCost : 0;
+
+      const container = document.getElementById("edit-pend-items-container");
+      container.innerHTML = (ord.items || []).map(it => createEditPendingRowHTML(it.name, it.qty)).join("");
+      updateEditPendingPreview();
+
+      document.getElementById("edit-pending-order-modal").classList.remove("hidden");
+    }
+
+    function closeEditPendingOrderModal() {
+      editingPendingOrderId = null;
+      document.getElementById("edit-pending-order-modal").classList.add("hidden");
+    }
+
+    function addEditPendingRow() {
+      const container = document.getElementById("edit-pend-items-container");
+      container.insertAdjacentHTML("beforeend", createEditPendingRowHTML("", 1));
+      updateEditPendingPreview();
+    }
+
+    function removeEditPendingRow(btn) {
+      const container = document.getElementById("edit-pend-items-container");
+      if (container.children.length > 1) {
+        btn.parentElement.remove();
+        updateEditPendingPreview();
+      }
+    }
+
+    function updateEditPendingPreview() {
+      const goodsCost = Number(document.getElementById("edit-pend-goods-cost").value || 0);
+      const shipCost = Number(document.getElementById("edit-pend-ship-cost").value || 0);
+      const grandTotal = goodsCost + shipCost;
+
+      let totalQty = 0;
+      document.querySelectorAll(".edit-pend-qty").forEach(inp => {
+        totalQty += Number(inp.value || 0);
+      });
+
+      const unitCost = totalQty > 0 ? (grandTotal / totalQty) : 0;
+      document.getElementById("edit-pend-total-qty").textContent = totalQty + " ชิ้น";
+      document.getElementById("edit-pend-grand-total").textContent = formatBaht(grandTotal);
+      document.getElementById("edit-pend-unit-cost").textContent = formatBaht(unitCost);
+    }
+
+    function confirmEditPendingOrder(e) {
+      e.preventDefault();
+      if (!editingPendingOrderId) return;
+      const idx = (appState.pendingOrders || []).findIndex(o => o.id === editingPendingOrderId);
+      if (idx === -1) return;
+
+      const oldOrd = appState.pendingOrders[idx];
+      const rawDate = document.getElementById("edit-pend-date").value || oldOrd.rawDate || getTodayISO();
+      const displayDate = formatDisplayDate(rawDate);
+      const lotName = document.getElementById("edit-pend-lot").value.trim() || oldOrd.lot;
+      const goodsCost = Number(document.getElementById("edit-pend-goods-cost").value || 0);
+      const shipCost = Number(document.getElementById("edit-pend-ship-cost").value || 0);
+      const newGrandTotal = goodsCost + shipCost;
+
+      const rows = document.querySelectorAll(".edit-pend-row");
+      let items = [];
+      let totalQty = 0;
+      rows.forEach(r => {
+        const name = r.querySelector(".edit-pend-name").value.trim();
+        const qty = Number(r.querySelector(".edit-pend-qty").value || 0);
+        if (name && qty > 0) {
+          items.push({ name, qty });
+          totalQty += qty;
+        }
+      });
+      if (totalQty === 0) return;
+
+      const newUnitCost = Number((newGrandTotal / totalQty).toFixed(2));
+
+      // Adjust cash by difference between oldGrandTotal and newGrandTotal
+      const oldGrandTotal = Number(oldOrd.grandTotal || 0);
+      appState.cash += (oldGrandTotal - newGrandTotal);
+
+      appState.pendingOrders[idx] = {
+        ...oldOrd,
+        lot: lotName,
+        date: displayDate,
+        rawDate,
+        items,
+        totalQty,
+        goodsCost,
+        shipCost,
+        grandTotal: newGrandTotal,
+        unitCost: newUnitCost
+      };
+
+      // Update linked transaction in history
+      const tx = appState.transactions.find(t => t.pendingOrderId === oldOrd.id);
+      if (tx) {
+        tx.date = displayDate;
+        tx.rawDate = rawDate;
+        tx.lot = lotName;
+        tx.item = lotName + " (" + items.length + " รายการ - รอของมาถึง)";
+        tx.qty = totalQty;
+        tx.amount = newGrandTotal;
+        tx.cost = newGrandTotal;
+      }
+
+      closeEditPendingOrderModal();
+      saveState(true);
+      renderAll();
+      showToast("แก้ไขรายการสินค้าที่สั่งซื้อ (" + lotName + ") เรียบร้อยแล้ว!");
+    }
+
+    function deletePendingOrder() {
+      if (!editingPendingOrderId) return;
+      const idx = (appState.pendingOrders || []).findIndex(o => o.id === editingPendingOrderId);
+      if (idx === -1) return;
+
+      if (!confirm("ต้องการยกเลิกรายการสั่งซื้อนี้ใช่หรือไม่? (ระบบจะคืนเงินสดกลับเข้ากองกลางให้อัตโนมัติ)")) return;
+
+      const ord = appState.pendingOrders[idx];
+      appState.cash += Number(ord.grandTotal || 0);
+      appState.pendingOrders.splice(idx, 1);
+
+      const txIdx = appState.transactions.findIndex(t => t.pendingOrderId === ord.id);
+      if (txIdx !== -1) appState.transactions.splice(txIdx, 1);
+
+      closeEditPendingOrderModal();
+      saveState(true);
+      renderAll();
+      showToast("ยกเลิกบิลสั่งซื้อและคืนเงินเข้ากองกลางเรียบร้อย!");
+    }
+
+    function openEditStockModal(stockId) {
+      const stk = appState.stock.find(s => s.id === stockId);
+      if (!stk) return;
+      editingStockId = stockId;
+      document.getElementById("edit-stk-name").value = stk.name || "";
+      document.getElementById("edit-stk-lot").value = stk.lot || "";
+      document.getElementById("edit-stk-qty-total").value = stk.qtyTotal || 1;
+      document.getElementById("edit-stk-unit-cost").value = stk.unitCost || 0;
+      document.getElementById("edit-stock-modal").classList.remove("hidden");
+    }
+
+    function closeEditStockModal() {
+      editingStockId = null;
+      document.getElementById("edit-stock-modal").classList.add("hidden");
+    }
+
+    function confirmEditStockItem(e) {
+      e.preventDefault();
+      if (!editingStockId) return;
+      const stk = appState.stock.find(s => s.id === editingStockId);
+      if (!stk) return;
+
+      const newName = document.getElementById("edit-stk-name").value.trim() || stk.name;
+      const newLot = document.getElementById("edit-stk-lot").value.trim() || stk.lot;
+      const newQtyTotal = Number(document.getElementById("edit-stk-qty-total").value || stk.qtyTotal);
+      const newUnitCost = Number(document.getElementById("edit-stk-unit-cost").value || 0);
+
+      if (newQtyTotal < (stk.qtySold || 0)) {
+        alert("จำนวนทั้งหมดต้องไม่น้อยกว่าจำนวนที่ขายไปแล้ว (" + stk.qtySold + " ชิ้น)");
+        return;
+      }
+
+      stk.name = newName;
+      stk.lot = newLot;
+      stk.qtyTotal = newQtyTotal;
+      stk.unitCost = newUnitCost;
+
+      closeEditStockModal();
+      saveState(true);
+      renderAll();
+      showToast("แก้ไขข้อมูลสินค้าในสต็อกเรียบร้อยแล้ว!");
     }
 
     function openReceiveOrderModal(orderId) {
@@ -1247,6 +1541,8 @@
           rawDate,
           items,
           totalQty,
+          goodsCost,
+          shipCost,
           grandTotal,
           unitCost
         });
@@ -1471,10 +1767,15 @@
               <span class="text-slate-600">เหลือ <strong class="text-emerald-700">${l.rem}</strong>/${l.qtyTotal} ชิ้น</span>
               ${l.date ? `<span class="text-[10px] text-slate-400 hidden sm:inline">(รับเข้า ${l.date})</span>` : ""}
             </div>
-            <div class="text-right text-slate-600">
-              <span>ทุน <strong>${formatBaht(l.unitCost)}</strong>/ชิ้น</span>
-              <span class="mx-1 text-slate-300">|</span>
-              <span>มูลค่า <strong class="text-[#172554]">${formatBaht(l.val)}</strong></span>
+            <div class="flex items-center gap-2 text-right text-slate-600">
+              <div>
+                <span>ทุน <strong>${formatBaht(l.unitCost)}</strong>/ชิ้น</span>
+                <span class="mx-1 text-slate-300">|</span>
+                <span>มูลค่า <strong class="text-[#172554]">${formatBaht(l.val)}</strong></span>
+              </div>
+              <button type="button" onclick="openEditStockModal('${l.id}')" title="แก้ไขชื่อสินค้า/จำนวนในสต็อก" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 text-[#172554] flex items-center justify-center text-[11px] font-bold border border-slate-200 cursor-pointer shrink-0">
+                ✏️
+              </button>
             </div>
           </div>
         `).join("");
